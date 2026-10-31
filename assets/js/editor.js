@@ -723,12 +723,12 @@
 				box.append(h('div', { class: 'ks-bg-img', style: { backgroundImage: 'url("' + bg.poster + '")' } }));
 			}
 			if (bg.videoSource === 'mp4' && bg.video) {
-				box.append(h('video', { class: 'ks-bg-video is-playing', muted: true, autoplay: true, loop: true, playsInline: true },
+				box.append(h('video', { class: 'ks-bg-video is-playing', muted: true, autoplay: true, loop: true, playsInline: true, style: (bg.videoZoom || 100) > 100 ? { transform: 'translate(-50%, -50%) scale(' + bg.videoZoom / 100 + ')' } : null },
 					[bg.video, bg.videoAlt].filter(Boolean).map((src) => h('source', { src, type: videoMime(src) || null }))));
 			} else if (bg.videoSource === 'youtube' && bg.video && !bg.poster) {
 				const m = bg.video.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);
 				if (m) {
-					box.append(h('div', { class: 'ks-bg-img', style: { backgroundImage: 'url("https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg")' } }));
+					box.append(h('div', { class: 'ks-bg-img', style: { backgroundImage: 'url("https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg")', transform: (bg.videoZoom || 100) > 100 ? 'scale(' + bg.videoZoom / 100 + ')' : null } }));
 				}
 			}
 			if (bg.video && bg.videoSource !== 'mp4') {
@@ -2282,7 +2282,9 @@
 				bg.videoSource === 'mp4' ? field(__( 'Video', 'kaosslider' ), mediaCtl(bg.video, 'video', liveNow((v) => { bg.video = v; })), { wide: true, help: videoHelp(bg.video, __( 'Formats: MP4 (H.264), WebM, OGV or MOV. Recommended: 10–30 seconds, under 5 MB.', 'kaosslider' )) }) : null,
 				bg.videoSource === 'mp4' ? field(__( 'Alternative format', 'kaosslider' ), mediaCtl(bg.videoAlt, 'video', liveNow((v) => { bg.videoAlt = v; })), { wide: true, help: videoHelp(bg.videoAlt, __( 'Optional: the same video in another format. The browser uses the first one it can play, e.g. WebM (lighter) + MP4 for Safari and iPhone.', 'kaosslider' )) }) : null,
 				bg.videoSource !== 'mp4' ? videoLinkField(bg) : null,
-				field(__( 'Poster image', 'kaosslider' ), mediaCtl(bg.poster, 'image', liveNow((v) => { bg.poster = v; })), { wide: true, help: __( 'Shown while the video loads.', 'kaosslider' ) })
+				bg.videoSource === 'youtube' ? field('', toggleCtl(bg.ytClean !== false, liveNow((v) => { bg.ytClean = v; }), __( 'Hide the YouTube buttons', 'kaosslider' )), { help: __( 'Every time the video starts again, YouTube shows its pause button (and back/forward) for a few seconds. With this option two players take turns so the buttons never show: the video appears after 4 seconds and, from the second loop on, starts 4 seconds in. It needs a video of at least 10 seconds. For a perfect loop, or with shorter videos, upload the video as an MP4 file.', 'kaosslider' ) }) : null,
+				field(__( 'Poster image', 'kaosslider' ), mediaCtl(bg.poster, 'image', liveNow((v) => { bg.poster = v; })), { wide: true, help: __( 'Shown while the video loads.', 'kaosslider' ) }),
+				field(__( 'Video zoom', 'kaosslider' ), rangeCtl(bg.videoZoom || 100, live((v) => { bg.videoZoom = v; }), { min: 100, max: 250, step: 5 }), { help: __( 'Enlarges the video to hide the black bars that some videos already have at the top and bottom (or at the sides), also on phones. 100 = original size.', 'kaosslider' ) })
 			);
 		}
 		bgSec.append(

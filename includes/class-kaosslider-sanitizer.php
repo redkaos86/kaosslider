@@ -156,6 +156,8 @@ class KaosSlider_Sanitizer {
 				'video'          => self::url( $bg, 'video' ),
 				'videoAlt'       => self::url( $bg, 'videoAlt' ),
 				'poster'         => self::url( $bg, 'poster' ),
+				'videoZoom'      => self::num( $bg, 'videoZoom', 100, 100, 250 ),
+				'ytClean'        => self::bool( $bg, 'ytClean', true ),
 				'overlayColor'   => self::paint( $bg, 'overlayColor', '#000000' ),
 				'overlayOpacity' => self::num( $bg, 'overlayOpacity', 0, 0, 1 ),
 				'parallax'       => self::num( $bg, 'parallax', 0, 0, 10 ),

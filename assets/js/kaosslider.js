@@ -1504,17 +1504,23 @@
 		});
 		Array.prototype.forEach.call(slide.querySelectorAll('.ks-bg-embed'), function (box) {
 			if (box.querySelector('iframe')) { return; }
-			var f = document.createElement('iframe');
-			f.src = box.getAttribute('data-src');
-			f.allow = 'autoplay; fullscreen; picture-in-picture';
-			f.setAttribute('tabindex', '-1');
-			f.setAttribute('aria-hidden', 'true');
-			f.title = 'video';
-			f.addEventListener('load', function () { listenToPlayer(f, box); });
-			box.appendChild(f);
+			box._ksFront = embedFrame(box, box.getAttribute('data-src'));
+			box._ksSize = self.sizeEmbeds.bind(self);
 			self.sizeEmbeds();
 		});
 	};
+
+	function embedFrame(box, src) {
+		var f = document.createElement('iframe');
+		f.src = src;
+		f.allow = 'autoplay; fullscreen; picture-in-picture';
+		f.setAttribute('tabindex', '-1');
+		f.setAttribute('aria-hidden', 'true');
+		f.title = 'video';
+		f.addEventListener('load', function () { listenToPlayer(f, box); });
+		box.appendChild(f);
+		return f;
+	}
 
 	/* ---------- Player YouTube/Vimeo ----------
 	 * L'iframe resta invisibile finché il player non segnala che il video sta andando:
@@ -1572,10 +1578,112 @@
 			playing = (d.event === 'onStateChange' && info === 1) ||
 				(d.event === 'infoDelivery' && info && (info.playerState === 1 || info.currentTime > 0));
 		}
-		if (playing) {
-			entry.box.classList.add('is-playing');
+		if (entry.vimeo) {
+			if (playing) { entry.box.classList.add('is-playing'); }
+			return;
 		}
+		var clean = entry.box.hasAttribute('data-ks-clean');
+		if (playing && !entry.box._ksShown && entry.box._ksFront === entry.f) {
+			// Appena parte, YouTube mostra per qualche secondo il tasto pausa: con "nascondi i tasti" il video compare dopo.
+			entry.box._ksShown = true;
+			setTimeout(function () {
+				if (entry.f.isConnected) { entry.box.classList.add('is-playing'); }
+			}, clean ? YT_BUTTON_MS : 0);
+		}
+		loopYouTube(entry, d, clean);
 	});
+
+	/* Ripetizione dei video YouTube senza i tasti del player.
+	 * Ogni volta che il video riparte YouTube mostra per un paio di secondi il tasto pausa (con la ripetizione
+	 * della playlist anche indietro/avanti), e non c'è un'opzione per toglierlo. Si usano due player:
+	 * quello nascosto parte qualche secondo prima della fine dell'altro, così quando si dà il cambio con una
+	 * dissolvenza il tasto è già sparito. Le ripetizioni partono quindi da circa 4 secondi invece che da zero.
+	 * Con l'opzione spenta, video troppo corti o se il secondo player non risponde, si torna all'inizio con un salto. */
+	var YT_BUTTON_MS = 4000; // il tasto resta visibile circa 3,5 secondi dopo ogni partenza
+
+	function ytCommand(f, func, args) {
+		post(f, { event: 'command', func: func, args: args || [], id: 1, channel: 'widget' });
+	}
+
+	function loopYouTube(entry, d, clean) {
+		var box = entry.box;
+		var info = d.info;
+		if (d.event === 'onStateChange') { entry.state = info; }
+		if (d.event === 'infoDelivery' && info) {
+			if (info.duration) { box._ksDuration = info.duration; }
+			if (typeof info.currentTime === 'number') { entry.time = info.currentTime; }
+			if (typeof info.playerState === 'number') { entry.state = info.playerState; }
+		}
+		if (box._ksFront !== entry.f) { return; }
+		var dur = box._ksDuration;
+		var lead = YT_BUTTON_MS / 1000;
+		var spare = box._ksSpare;
+
+		if (d.event === 'onStateChange' && info === 0) {
+			if (spare && box._ksSpareStarted) {
+				swapYouTube(box, entry.f, spare);
+			} else {
+				// Arrivato alla fine senza un player pronto per il cambio: si riparte dall'inizio.
+				ytCommand(entry.f, 'seekTo', [0, true]);
+				ytCommand(entry.f, 'playVideo');
+			}
+			return;
+		}
+		if (!dur || typeof entry.time !== 'number') { return; }
+
+		// Ogni player resta in vista da circa "lead" secondi fino alla fine e in quel tempo deve far partire l'altro:
+		// serve un video lungo almeno il doppio.
+		if (!clean || dur < 2 * lead + 1.5) {
+			if (entry.time >= dur - 0.6 && !entry.seeking) {
+				entry.seeking = true;
+				ytCommand(entry.f, 'seekTo', [0, true]);
+			} else if (entry.time < dur - 0.6) {
+				entry.seeking = false;
+			}
+			return;
+		}
+		if (!spare) {
+			// Il secondo player si prepara fermo, nascosto, appena il primo è partito.
+			spare = box._ksSpare = embedFrame(box, entry.f.src.replace('autoplay=1', 'autoplay=0'));
+			spare.className = 'ks-embed-spare';
+			if (box._ksSize) { box._ksSize(); }
+			return;
+		}
+		var spareEntry = embedEntry(spare);
+		if (entry.time < dur - lead - 1.2) {
+			box._ksSpareStarted = false; // un avvio rimasto a metà (scheda in pausa, rete lenta) si ritenta al giro dopo
+		}
+		if (entry.time >= dur - lead - 0.6 && !box._ksSpareStarted && !box._ksSettling && spareEntry && spareEntry.heard) {
+			box._ksSpareStarted = true;
+			ytCommand(spare, 'seekTo', [0, true]);
+			ytCommand(spare, 'playVideo');
+		}
+		if (entry.time >= dur - 0.35 && box._ksSpareStarted && spareEntry && spareEntry.state === 1) {
+			swapYouTube(box, entry.f, spare);
+		}
+	}
+
+	// Il player nascosto (già oltre il tasto) diventa quello visibile; l'altro si ferma e torna all'inizio.
+	function swapYouTube(box, old, spare) {
+		spare.className = '';
+		old.className = 'ks-embed-spare';
+		box._ksFront = spare;
+		box._ksSpare = old;
+		box._ksSpareStarted = false;
+		box._ksSettling = true; // finché il vecchio player non è fermo non lo si fa ripartire
+		setTimeout(function () {
+			ytCommand(old, 'pauseVideo');
+			ytCommand(old, 'seekTo', [0, true]);
+			box._ksSettling = false;
+		}, 600);
+	}
+
+	function embedEntry(f) {
+		for (var i = 0; i < embeds.length; i++) {
+			if (embeds[i].f === f) { return embeds[i]; }
+		}
+		return null;
+	}
 
 	Slider.prototype.stopMedia = function (slide) {
 		Array.prototype.forEach.call(slide.querySelectorAll('.ks-bg-video'), function (v) {
@@ -1584,8 +1692,9 @@
 		});
 		Array.prototype.forEach.call(slide.querySelectorAll('.ks-bg-embed'), function (box) {
 			box.classList.remove('is-playing');
-			var f = box.querySelector('iframe');
-			if (f) { box.removeChild(f); }
+			Array.prototype.forEach.call(box.querySelectorAll('iframe'), function (f) { box.removeChild(f); });
+			box._ksFront = box._ksSpare = null;
+			box._ksShown = box._ksSpareStarted = box._ksSettling = false;
 		});
 	};
 

@@ -2,7 +2,7 @@
 
 WordPress plugin for creating stunning sliders, carousels, and hero sections. Fully customizable and packed with effects.
 
-Slider a schermo intero, caroselli e hero con testo animato, con editor visuale a livelli e integrazione con Gutenberg/Kadence, Elementor e Divi.
+Slider a schermo intero, caroselli e hero con testo animato, con editor visuale a livelli. Ottimizzato per Elementor, compatibile con tutti i page builder (Gutenberg, Kadence, Divi e molti altri).
 
 ## Requisiti
 

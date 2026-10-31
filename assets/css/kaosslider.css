@@ -76,7 +76,7 @@
 	position: absolute;
 	top: 50%;
 	left: 50%;
-	transform: translate(-50%, -50%);
+	transform: translate(-50%, -50%) scale(var(--ks-vz, 1));
 	border: 0;
 	pointer-events: none;
 }
@@ -84,6 +84,9 @@
 .kaosslider .ks-bg-video.is-playing { opacity: 1; }
 .kaosslider .ks-bg-embed { position: absolute; inset: 0; opacity: 0; transition: opacity .8s; }
 .kaosslider .ks-bg-embed.is-playing { opacity: 1; }
+/* Due player YouTube che si danno il cambio: il nuovo compare sopra, il vecchio sparisce quando l'altro è già visibile. */
+.kaosslider .ks-bg-embed iframe { z-index: 1; transition: opacity .5s; }
+.kaosslider .ks-bg-embed iframe.ks-embed-spare { z-index: 0; opacity: 0; transition-delay: .5s; }
 
 /* Ken Burns (attivo solo sulla slide corrente) */
 .kaosslider .is-active .ks-kb-in,

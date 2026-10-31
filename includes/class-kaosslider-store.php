@@ -119,6 +119,8 @@ class KaosSlider_Store {
 				'video'          => '',
 				'videoAlt'       => '',
 				'poster'         => '',
+				'videoZoom'      => 100,
+				'ytClean'        => true,
 				'overlayColor'   => '#000000',
 				'overlayOpacity' => 0,
 				'parallax'       => 0,

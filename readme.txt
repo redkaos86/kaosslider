@@ -4,7 +4,7 @@ Tags: slider, carousel, hero, animation, video background
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ Build fullscreen sliders, carousels and animated hero sections with a visual, la
 * Customisable scroll-down button that takes visitors to the content below the slider.
 * Glass effect, custom shadows, borders, text outlines and gradient text.
 * Responsive, with separate values for desktop, tablet and mobile.
-* Works with the block editor (including Kadence Blocks), Elementor and Divi, plus the `[kaosslider id="…"]` shortcode.
+* Optimised for Elementor, compatible with every page builder: block editor (including Kadence Blocks), Divi and many more, plus the `[kaosslider id="…"]` shortcode.
 
 == External services ==
 
@@ -48,6 +48,11 @@ The plugin connects to external services only for the features that need them:
 7. WebGL light rays behind the slide content.
 
 == Changelog ==
+
+= 1.1.6 =
+* New: video zoom for video backgrounds (file, YouTube, Vimeo). Enlarge the video to hide the black bars that some videos already have at the top and bottom, also on phones.
+* New: "Hide the YouTube buttons" for YouTube backgrounds (on by default). YouTube shows its pause, back and forward buttons for a few seconds every time a video starts again; now two players take turns so the buttons never show (needs a video of at least 10 seconds). The video also no longer loops as a one-video playlist.
+* Plugin description: optimised for Elementor, compatible with every page builder.
 
 = 1.1.5 =
 * New: scroll-down button. Turn it on in Slider settings to show a button at the bottom of the slider that takes visitors to the content right below it, with a smooth scroll. Choose an icon (chevron, double chevron, arrow, long arrow, mouse, triangle) or your own GIF, PNG or SVG, a shape (circle, rounded, square or none), colours, border, glass effect, size, up-and-down or pulse animation, position and an optional text. Twelve ready-made styles to start from. It leaves room for a fixed header and can be hidden on phones.

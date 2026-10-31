@@ -432,18 +432,26 @@ class KaosSlider_Render {
 				$lazy ? 'data-bg="' . esc_url( $poster ) . '"' : 'style="' . esc_attr( 'background-image:' . self::css_url( $poster ) ) . '"'
 			);
 		}
+		// Zoom: ingrandisce il video per far uscire dal riquadro le bande nere già presenti nell'immagine.
+		$zoom = $bg['videoZoom'] > 100 ? ' style="--ks-vz:' . ( $bg['videoZoom'] / 100 ) . '"' : '';
 		if ( 'mp4' === $bg['videoSource'] ) {
 			printf(
-				'<video class="ks-bg-video" muted loop playsinline preload="none" data-src="%1$s"%2$s%3$s></video>',
+				'<video class="ks-bg-video" muted loop playsinline preload="none" data-src="%1$s"%2$s%3$s%4$s></video>',
 				esc_url( $bg['video'] ),
 				$bg['videoAlt'] ? ' data-src-alt="' . esc_url( $bg['videoAlt'] ) . '"' : '',
-				$poster ? ' poster="' . esc_url( $poster ) . '"' : ''
+				$poster ? ' poster="' . esc_url( $poster ) . '"' : '',
+				$zoom // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- numero validato
 			);
 			return;
 		}
 		$embed = self::embed_url( $bg['videoSource'], $bg['video'] );
 		if ( $embed ) {
-			printf( '<div class="ks-bg-embed" data-src="%s"></div>', esc_url( $embed ) );
+			printf(
+				'<div class="ks-bg-embed" data-src="%s"%s%s></div>',
+				esc_url( $embed ),
+				'youtube' === $bg['videoSource'] && $bg['ytClean'] ? ' data-ks-clean' : '',
+				$zoom // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- numero validato
+			);
 		}
 	}
 
@@ -455,7 +463,7 @@ class KaosSlider_Render {
 			// enablejsapi + origin: il runtime ascolta lo stato del player e mostra il video solo quando parte davvero.
 			$home   = wp_parse_url( home_url() );
 			$origin = $home['scheme'] . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
-			return 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?autoplay=1&mute=1&controls=0&loop=1&playlist=' . $m[1] . '&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3&enablejsapi=1&origin=' . rawurlencode( $origin );
+			return 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3&enablejsapi=1&origin=' . rawurlencode( $origin );
 		}
 		if ( 'vimeo' === $source && preg_match( '~vimeo\.com/(?:video/)?(\d+)~', $url, $m ) ) {
 			return 'https://player.vimeo.com/video/' . $m[1] . '?background=1&autoplay=1&loop=1&muted=1&dnt=1';

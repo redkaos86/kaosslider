@@ -145,6 +145,21 @@ $btn_html = KaosSlider_Render::render( $id, $btn_data );
 $kaosslider_check( false !== strpos( $btn_html, 'class="ks-scrolldown' ) && false !== strpos( $btn_html, 'data-ks-offset="80"' ) && false !== strpos( $btn_html, 'aria-label="Giù"' ), 'pulsante scorri giù nel markup' );
 $kaosslider_check( false !== strpos( KaosSlider_Render::css( 'prova', $btn_data ), '--ks-sd-size:56px' ), 'CSS del pulsante scorri giù' );
 
+// Video di sfondo: zoom entro i limiti, opzione "nascondi i tasti di YouTube" nel markup.
+$with_yt                       = $saved;
+$with_yt['slides'][0]['bg']    = array_merge(
+	$saved['slides'][0]['bg'],
+	array(
+		'videoSource' => 'youtube',
+		'video'       => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+		'videoZoom'   => 900,
+	)
+);
+$yt_data                       = KaosSlider_Sanitizer::slider( $with_yt );
+$kaosslider_check( 250 === $yt_data['slides'][0]['bg']['videoZoom'] && true === $yt_data['slides'][0]['bg']['ytClean'], 'video: zoom limitato e tasti YouTube nascosti di default' );
+$yt_html = KaosSlider_Render::render( $id, $yt_data );
+$kaosslider_check( false !== strpos( $yt_html, 'data-ks-clean style="--ks-vz:2.5"' ) && false === strpos( $yt_html, 'playlist=' ), 'video YouTube: zoom e ripetizione senza playlist' );
+
 $copy = KaosSlider_Store::duplicate( $id );
 $kaosslider_check( is_int( $copy ) && wp_json_encode( KaosSlider_Store::get_data( $copy )['slides'][0]['layers'][0]['resp'] ) === wp_json_encode( $saved['slides'][0]['layers'][0]['resp'] ), 'duplica mantiene le posizioni' );
 
