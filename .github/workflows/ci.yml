@@ -55,6 +55,15 @@ jobs:
           php-version: '8.3'
           coverage: none
           tools: wp-cli
+      - name: WP-CLI di riserva (se setup-php non è riuscito a scaricarlo)
+        run: |
+          command -v wp > /dev/null && exit 0
+          for i in 1 2 3 4 5; do
+            curl -fsSL --retry 3 -o /tmp/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && php /tmp/wp-cli.phar --version && break
+            sleep 10
+          done
+          sudo install -m 755 /tmp/wp-cli.phar /usr/local/bin/wp
+          wp --version
       - name: Strumenti gettext
         run: sudo apt-get install -y -qq gettext > /dev/null
       - name: Ogni frase del codice ha la traduzione italiana
@@ -121,6 +130,15 @@ jobs:
           coverage: none
           extensions: mysqli, curl, gd, mbstring, zip
           tools: wp-cli
+      - name: WP-CLI di riserva (se setup-php non è riuscito a scaricarlo)
+        run: |
+          command -v wp > /dev/null && exit 0
+          for i in 1 2 3 4 5; do
+            curl -fsSL --retry 3 -o /tmp/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && php /tmp/wp-cli.phar --version && break
+            sleep 10
+          done
+          sudo install -m 755 /tmp/wp-cli.phar /usr/local/bin/wp
+          wp --version
       - name: Installa WordPress ${{ matrix.wp }}
         run: |
           mkdir wp && cd wp
@@ -158,6 +176,15 @@ jobs:
           coverage: none
           extensions: mysqli, curl, zip, sodium
           tools: wp-cli
+      - name: WP-CLI di riserva (se setup-php non è riuscito a scaricarlo)
+        run: |
+          command -v wp > /dev/null && exit 0
+          for i in 1 2 3 4 5; do
+            curl -fsSL --retry 3 -o /tmp/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && php /tmp/wp-cli.phar --version && break
+            sleep 10
+          done
+          sudo install -m 755 /tmp/wp-cli.phar /usr/local/bin/wp
+          wp --version
       - name: Installa WordPress e l'ultima release del plugin
         run: |
           mkdir wp && cd wp
