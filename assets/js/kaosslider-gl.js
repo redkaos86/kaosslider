@@ -1,5 +1,5 @@
 /*!
- * KaosSlider – effetti WebGL (fluido, raggi di luce, particelle che si trasformano, panorama 360°, distorsione liquida).
+ * KaosSlider – effetti WebGL (fluido, raggi di luce, particelle che si trasformano, panorama 360°, distorsione liquida, gocce d'acqua).
  * Caricato solo nelle pagine che usano questi effetti. Nessuna dipendenza.
  */
 (function () {
@@ -847,9 +847,173 @@
 		this.blit(null);
 	};
 
+	/* ---------- Gocce d'acqua sul vetro ----------
+	 * Ogni goccia è una lente: mostra lo sfondo della slide rimpicciolito e capovolto, con bordo scuro, riflesso di luce e un
+	 * lampo chiaro sul lato in ombra. Le gocce ferme sono su quattro griglie di grandezze diverse; alcune scivolano
+	 * (a scatti) e lasciano una scia. Sullo sfondo senza immagine le gocce sono disegnate come vetro trasparente. */
+
+	var DROPS_FS = [
+		'#ifdef GL_FRAGMENT_PRECISION_HIGH',
+		'precision highp float;',
+		'#else',
+		'precision mediump float;',
+		'#endif',
+		'varying vec2 vUv;',
+		'uniform sampler2D uTex; uniform float uHasTex; uniform vec2 uRes; uniform vec2 uImg;',
+		'uniform float uTime; uniform float uSize; uniform float uCount; uniform float uSpeed; uniform float uStrength; uniform float uOpacity; uniform float uDrip;',
+		'struct Drop { float m; vec2 q; float r; vec2 c; float t; };',
+		'float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
+		'vec2 cover(vec2 uv){ float rs = uRes.x / uRes.y; float ri = uImg.x / uImg.y;',
+		'  vec2 sc = rs > ri ? vec2(1.0, ri / rs) : vec2(rs / ri, 1.0); return (uv - 0.5) * sc + 0.5; }',
+		// Gocce ferme: una per cella al massimo, con la forma appena irregolare.
+		'Drop still(vec2 p, float sc, float dens, float r0, float r1, float seed){',
+		'  vec2 g = p * sc; vec2 id = floor(g); vec2 f = fract(g) - 0.5;',
+		'  float present = step(h21(id + seed), dens);',
+		'  float rr = mix(r0, r1, h21(id + seed + 11.3));',
+		'  vec2 j = (vec2(h21(id + seed + 3.1), h21(id + seed + 7.7)) - 0.5) * 2.0 * max(0.0, 0.5 - rr * 1.3);',
+		'  vec2 q = f - j;',
+		'  float a = atan(q.y, q.x);',
+		'  float wob = 1.0 + 0.10 * sin(a * 2.0 + h21(id + seed + 5.5) * 6.2832) + 0.06 * sin(a * 3.0 + h21(id + seed + 9.1) * 6.2832);',
+		'  float d = length(q * vec2(1.0, 0.92)) / (rr * wob);',
+		'  Drop o; o.m = smoothstep(1.0, 0.9, d) * present; o.q = q; o.r = rr * wob; o.c = (id + 0.5 + j) / sc; o.t = 0.0; return o; }',
+		// Gocce che scivolano: celle alte, la goccia scende a strappi e lascia una scia sottile.
+		'Drop slide(vec2 p, float sc, float dens, float seed){',
+		'  vec2 cell = vec2(1.0, 2.6) / sc;',
+		'  vec2 g = p / cell; vec2 id = floor(g); vec2 l = (fract(g) - 0.5) * cell;',
+		'  float present = step(h21(id + seed), dens);',
+		'  float rr = mix(0.12, 0.19, h21(id + seed + 11.3)) / sc;',
+		'  float spd = (0.25 + h21(id + seed + 2.2) * 0.6) * uSpeed * 0.16;',
+		'  float ph = fract(uTime * spd + h21(id + seed + 4.4));',
+		'  float e = ph + 0.035 * sin(ph * 34.0 + id.x * 1.7);',
+		'  float top = 1.0 / sc;',
+		'  float y0 = mix(top, -top, clamp(e, 0.0, 1.0));',
+		'  float x0 = ((h21(id + seed + 6.6) - 0.5) * 0.5 + 0.03 * sin(ph * 21.0 + id.x)) / sc;',
+		'  vec2 q = l - vec2(x0, y0);',
+		'  float fade = smoothstep(0.0, 0.05, ph) * smoothstep(1.0, 0.93, ph);',
+		'  float d = length(q * vec2(1.0, 0.85)) / rr;',
+		'  float m = smoothstep(1.0, 0.9, d) * present * fade;',
+		'  float len = max(0.0001, top - y0);',
+		'  float tl = (l.y - y0) / len;',
+		'  float w = rr * (0.2 + 0.08 * sin(l.y * sc * 17.0 + id.x * 3.0));',
+		'  float tr = step(0.0, tl) * step(tl, 1.0) * smoothstep(1.0, 0.15, tl) * smoothstep(w * 1.4, w * 0.4, abs(l.x - x0)) * present * fade * 0.85;',
+		'  Drop o; vec2 co = (id + 0.5) * cell;',
+		'  if (tr > m) { o.m = tr; o.q = vec2(l.x - x0, 0.0); o.r = max(w * 1.4, 0.0001); o.c = co + vec2(l.x, l.y); o.t = 1.0; }',
+		'  else { o.m = m; o.q = q; o.r = rr; o.c = co + vec2(x0, y0); o.t = 0.0; }',
+		'  return o; }',
+		'void main(){',
+		'  float asp = uRes.x / uRes.y; vec2 p = vUv * vec2(asp, 1.0);',
+		'  float k = 3.0 / uSize; float cd = clamp(uCount / 120.0, 0.08, 2.0);',
+		'  Drop D = slide(p, 3.0 * k, uDrip * 0.6 * min(cd, 1.3), 17.0);',
+		'  Drop T = still(p, 5.5 * k, min(0.5 * cd, 0.95), 0.2, 0.34, 1.0); if (T.m > D.m) { D = T; }',
+		'  T = still(p, 10.0 * k, min(0.55 * cd, 0.95), 0.13, 0.26, 2.0); if (T.m > D.m) { D = T; }',
+		'  T = still(p, 19.0 * k, min(0.55 * cd, 0.95), 0.1, 0.22, 3.0); if (T.m > D.m) { D = T; }',
+		'  T = still(p, 38.0 * k, min(0.5 * cd, 0.95), 0.1, 0.24, 4.0); if (T.m > D.m) { D = T; }',
+		'  if (D.m < 0.004) { gl_FragColor = vec4(0.0); return; }',
+		'  vec2 n = D.q / max(D.r, 0.0001); float r2 = min(dot(n, n), 1.0);',
+		'  float z = sqrt(1.0 - r2); float rim = pow(1.0 - z, 3.0);',
+		'  vec2 cUv = D.c / vec2(asp, 1.0);',
+		'  float lens = clamp(1.0 - 1.5 * uStrength, -1.6, 1.0);',
+		'  vec2 sUv = cUv + (vUv - cUv) * lens;',
+		'  vec3 spec3 = normalize(vec3(-0.5, 0.55, 0.67));',
+		'  float spec = pow(max(0.0, dot(normalize(vec3(n * 0.9, z)), spec3)), 55.0);',
+		'  float caus = smoothstep(0.45, 1.0, r2) * smoothstep(-0.2, 1.0, dot(normalize(n + 0.0001), vec2(0.5, -0.7)));',
+		'  vec3 col; float a;',
+		'  if (uHasTex > 0.5) {',
+		'    col = texture2D(uTex, cover(sUv)).rgb;',
+		'    col *= 1.04 - 0.55 * rim;',
+		'    col += caus * 0.32 + spec * 0.9;',
+		'    a = D.m;',
+		'  } else {',
+		'    col = vec3(1.0);',
+		'    a = D.m * clamp(0.06 + rim * 0.42 + caus * 0.34 + spec + D.t * 0.22, 0.0, 1.0);',
+		'    col = mix(vec3(0.05, 0.07, 0.1), vec3(1.0), clamp(caus * 0.6 + spec + 0.25, 0.0, 1.0));',
+		'  }',
+		'  a *= clamp(uOpacity * 1.15, 0.0, 1.0);',
+		'  gl_FragColor = vec4(clamp(col, 0.0, 1.0) * a, a);',
+		'}'
+	].join('\n');
+
+	function Drops(canvas, p, slide) {
+		Effect.call(this, canvas, p, slide);
+		var g = getGL(canvas);
+		if (!g) { this.fail(); return; }
+		this.gl = g.gl;
+		this.prog = new Program(this.gl, QUAD_VS, DROPS_FS);
+		quad(this.gl);
+		this.texture = null;
+		this.video = null;
+		this.vtex = null;
+		var self = this;
+		var url = p.image || bgImageOf(slide);
+		if (url) {
+			canvas.style.opacity = '0';
+			loadImage(url, function (img) {
+				if (img) { self.texture = imageTexture(self.gl, img); }
+				canvas.style.transition = 'opacity .6s';
+				canvas.style.opacity = '1';
+				if (reducedMotion) { self.resize(); self.frame(0, 0.016); }
+			});
+		} else {
+			this.video = slide ? slide.querySelector('.ks-bg-video') : null; // sfondo video: si prova a usarlo come texture
+		}
+	}
+	inherit(Drops);
+
+	Drops.prototype.frame = function (t) {
+		var gl = this.gl;
+		this.resize();
+		var p = this.p;
+		var hasTex = 0;
+		var iw = 1;
+		var ih = 1;
+		if (this.texture) {
+			hasTex = 1;
+			iw = this.texture.w;
+			ih = this.texture.h;
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, this.texture.tex);
+		} else if (this.video && !this.vidFail && this.video.readyState >= 2 && this.video.videoWidth) {
+			try {
+				if (!this.vtex) {
+					this.vtex = gl.createTexture();
+					gl.bindTexture(gl.TEXTURE_2D, this.vtex);
+					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+					gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+				}
+				gl.activeTexture(gl.TEXTURE0);
+				gl.bindTexture(gl.TEXTURE_2D, this.vtex);
+				gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.video);
+				gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+				hasTex = 1;
+				iw = this.video.videoWidth;
+				ih = this.video.videoHeight;
+			} catch (e) {
+				this.vidFail = true; // video di un altro dominio: niente texture, le gocce sono disegnate come vetro
+			}
+		}
+		gl.viewport(0, 0, this.c.width, this.c.height);
+		gl.clearColor(0, 0, 0, 0);
+		gl.clear(gl.COLOR_BUFFER_BIT);
+		this.prog.use().tex('uTex', 0)
+			.set('uHasTex', hasTex)
+			.set('uRes', this.c.width, this.c.height)
+			.set('uImg', iw, ih)
+			.set('uTime', t)
+			.set('uSize', Math.max(0.5, +p.size || 3))
+			.set('uCount', +p.count || 120)
+			.set('uSpeed', +p.speed || 1)
+			.set('uStrength', p.intensity != null ? +p.intensity : 1)
+			.set('uOpacity', +p.opacity || 0.8)
+			.set('uDrip', (p.drip != null ? +p.drip : 25) / 100);
+		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+	};
+
 	/* ---------- Registro ---------- */
 
-	var TYPES = { fluid: Fluid, rays: Rays, morph: Morph, panorama: Panorama, liquid: Liquid };
+	var TYPES = { fluid: Fluid, rays: Rays, morph: Morph, panorama: Panorama, liquid: Liquid, drops: Drops };
 
 	window.KaosSliderGL = {
 		types: Object.keys(TYPES),

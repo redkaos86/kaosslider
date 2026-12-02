@@ -172,7 +172,7 @@ class KaosSlider_Sanitizer {
 	 */
 	public static function fx( $f ) {
 		return array(
-			'type'        => self::enum( $f, 'type', array( 'none', 'snow', 'rain', 'stars', 'bubbles', 'confetti', 'network', 'fireflies', 'fluid', 'rays', 'morph', 'panorama', 'liquid' ), 'none' ),
+			'type'        => self::enum( $f, 'type', array( 'none', 'snow', 'rain', 'stars', 'bubbles', 'confetti', 'network', 'fireflies', 'fluid', 'rays', 'morph', 'panorama', 'liquid', 'drops' ), 'none' ),
 			'intensity'   => self::num( $f, 'intensity', 1, 0, 5 ),
 			'x'           => self::num( $f, 'x', 50, 0, 100 ),
 			'y'           => self::num( $f, 'y', 0, 0, 100 ),
@@ -187,6 +187,7 @@ class KaosSlider_Sanitizer {
 			'speed'       => self::num( $f, 'speed', 1, 0.1, 6 ),
 			'opacity'     => self::num( $f, 'opacity', 0.8, 0.05, 1 ),
 			'wind'        => self::num( $f, 'wind', 0, -5, 5 ),
+			'drip'        => self::num( $f, 'drip', 25, 0, 100 ),
 			'interactive' => self::bool( $f, 'interactive', true ),
 			'front'       => self::bool( $f, 'front', false ),
 		);

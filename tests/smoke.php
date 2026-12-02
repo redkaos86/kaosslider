@@ -160,6 +160,18 @@ $kaosslider_check( 250 === $yt_data['slides'][0]['bg']['videoZoom'] && true === 
 $yt_html = KaosSlider_Render::render( $id, $yt_data );
 $kaosslider_check( false !== strpos( $yt_html, 'data-ks-clean style="--ks-vz:2.5"' ) && false === strpos( $yt_html, 'playlist=' ), 'video YouTube: zoom e ripetizione senza playlist' );
 
+// Gocce d'acqua (WebGL): tipo accettato, percentuale di gocce che scivolano entro i limiti, script WebGL caricato.
+$with_drops                  = $saved;
+$with_drops['slides'][0]['fx'] = array(
+	'type' => 'drops',
+	'drip' => 500,
+);
+$drops_data = KaosSlider_Sanitizer::slider( $with_drops );
+$kaosslider_check( 'drops' === $drops_data['slides'][0]['fx']['type'] && 100 === (int) $drops_data['slides'][0]['fx']['drip'], 'gocce d\'acqua: tipo valido e valori nei limiti' );
+wp_dequeue_script( 'kaosslider-gl' );
+KaosSlider_Render::render( $id, $drops_data );
+$kaosslider_check( wp_script_is( 'kaosslider-gl', 'enqueued' ), 'gocce d\'acqua: script WebGL caricato' );
+
 // Testo a particelle: valori entro i limiti e presenti nel markup del livello.
 $with_pt                                              = $saved;
 $with_pt['slides'][0]['layers'][0]['anim']['in']      = array_merge(

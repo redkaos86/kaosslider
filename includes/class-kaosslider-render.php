@@ -10,7 +10,7 @@ class KaosSlider_Render {
 	const BP_TABLET = 1024;
 	const BP_MOBILE = 767;
 
-	const GL_FX = array( 'fluid', 'rays', 'morph', 'panorama', 'liquid' );
+	const GL_FX = array( 'fluid', 'rays', 'morph', 'panorama', 'liquid', 'drops' );
 
 	const CSS_EVERYWHERE = 'kaosslider_css_everywhere';
 

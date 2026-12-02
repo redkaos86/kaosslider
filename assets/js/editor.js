@@ -859,7 +859,7 @@
 		const cv = h('canvas', { class: 'ks-fx' + (sl.fx.front ? ' ks-fx-front' : '') });
 		slideEl.insertBefore(cv, slideEl.querySelector('.ks-layers'));
 		requestAnimationFrame(() => {
-			const gl = ['fluid', 'rays', 'morph', 'panorama', 'liquid'].includes(sl.fx.type);
+			const gl = ['fluid', 'rays', 'morph', 'panorama', 'liquid', 'drops'].includes(sl.fx.type);
 			S.fxInst = gl
 				? (window.KaosSliderGL ? window.KaosSliderGL.create(cv, Object.assign({}, sl.fx), slideEl) : null)
 				: new window.KaosSlider.fx.Canvas(cv, sl.fx);
@@ -879,7 +879,8 @@
 			rays: __( 'Light beams that start from a point and sway slowly. They blend with the slide in "screen" mode.', 'kaosslider' ),
 			morph: __( 'Thousands of particles form the words one after another; the mouse scatters them.', 'kaosslider' ),
 			liquid: __( 'The background image ripples like a liquid on hover. It uses the slide background image, or one chosen here.', 'kaosslider' ),
-			panorama: __( '360° spherical photo (2:1 equirectangular format) that turns when dragged. It rotates on its own when nobody touches it.', 'kaosslider' )
+			panorama: __( '360° spherical photo (2:1 equirectangular format) that turns when dragged. It rotates on its own when nobody touches it.', 'kaosslider' ),
+			drops: __( 'Drops of water on the glass that bend the slide background like little lenses; some slowly slide down and leave a trail. It refracts the slide background image (or one chosen here); over a colour the drops look like clear glass.', 'kaosslider' )
 		};
 		add(h('p', { class: 'kse-hint' }, HELP[t]));
 		if (t === 'morph') {
@@ -888,10 +889,14 @@
 				field(__( 'Font', 'kaosslider' ), textCtl(fx.font, L((v) => { fx.font = v; }), { placeholder: 'Arial Black, sans-serif' }), { help: __( 'A system font or one already loaded on the page.', 'kaosslider' ) }),
 				field(__( 'Amount', 'kaosslider' ), rangeCtl(fx.count, L((v) => { fx.count = v; }), { min: 20, max: 400, step: 5 }), { help: __( '× 20 particles.', 'kaosslider' ) }));
 		}
-		if (t === 'panorama' || t === 'liquid') {
+		if (t === 'panorama' || t === 'liquid' || t === 'drops') {
 			add(field(t === 'panorama' ? __( '360° image', 'kaosslider' ) : __( 'Image (optional)', 'kaosslider' ), mediaCtl(fx.image, 'image', N((v) => { fx.image = v; })), { wide: true }));
 		}
-		if (t !== 'panorama' && t !== 'liquid') {
+		if (t === 'drops') {
+			add(field(__( 'Quantity', 'kaosslider' ), rangeCtl(fx.count, L((v) => { fx.count = v; }), { min: 10, max: 400, step: 10 }), { help: __( 'How many drops cover the glass.', 'kaosslider' ) }),
+				field(__( 'Sliding drops', 'kaosslider' ), rangeCtl(fx.drip, L((v) => { fx.drip = v; }), { min: 0, max: 100, step: 5 }), { help: __( '% of drops that slide down leaving a trail. 0 = all still.', 'kaosslider' ) }));
+		}
+		if (t !== 'panorama' && t !== 'liquid' && t !== 'drops') {
 			add(field(__( 'Colour', 'kaosslider' ), colorCtl(fx.color === 'multi' ? '' : fx.color, L((v) => { fx.color = v || 'multi'; }), true, { alpha: false }),
 				{ help: t === 'rays' ? __( 'Light colour.', 'kaosslider' ) : __( 'Several colours separated by commas; empty = rainbow.', 'kaosslider' ) }));
 		}
@@ -902,13 +907,13 @@
 		if (t === 'panorama') {
 			add(field(__( 'Starting direction', 'kaosslider' ), rangeCtl(fx.x, L((v) => { fx.x = v; }), { min: 0, max: 100, step: 1 })));
 		}
-		const sizeLabel = { fluid: __( 'Splash and swirl size', 'kaosslider' ), rays: __( 'Number of rays', 'kaosslider' ), morph: __( 'Particle size', 'kaosslider' ), liquid: __( 'Distortion radius', 'kaosslider' ), panorama: __( 'Zoom (field of view)', 'kaosslider' ) }[t];
+		const sizeLabel = { fluid: __( 'Splash and swirl size', 'kaosslider' ), rays: __( 'Number of rays', 'kaosslider' ), morph: __( 'Particle size', 'kaosslider' ), liquid: __( 'Distortion radius', 'kaosslider' ), drops: __( 'Drop size', 'kaosslider' ), panorama: __( 'Zoom (field of view)', 'kaosslider' ) }[t];
 		add(field(sizeLabel, rangeCtl(fx.size, L((v) => { fx.size = v; }), { min: 0.5, max: 12, step: 0.5 })));
 		if (t !== 'liquid') {
-			add(field({ fluid: __( 'Ink duration', 'kaosslider' ), rays: __( 'Speed', 'kaosslider' ), morph: __( 'Reassembly speed', 'kaosslider' ), panorama: __( 'Rotation speed', 'kaosslider' ) }[t], rangeCtl(fx.speed, L((v) => { fx.speed = v; }), { min: 0.1, max: 4, step: 0.1 })));
+			add(field({ fluid: __( 'Ink duration', 'kaosslider' ), rays: __( 'Speed', 'kaosslider' ), morph: __( 'Reassembly speed', 'kaosslider' ), drops: __( 'Sliding speed', 'kaosslider' ), panorama: __( 'Rotation speed', 'kaosslider' ) }[t], rangeCtl(fx.speed, L((v) => { fx.speed = v; }), { min: 0.1, max: 4, step: 0.1 })));
 		}
 		if (t !== 'panorama' && t !== 'morph') {
-			add(field({ fluid: __( 'Strength', 'kaosslider' ), rays: __( 'Brightness', 'kaosslider' ), liquid: __( 'Intensity', 'kaosslider' ) }[t], rangeCtl(fx.intensity, L((v) => { fx.intensity = v; }), { min: 0, max: 4, step: 0.1 })));
+			add(field({ fluid: __( 'Strength', 'kaosslider' ), rays: __( 'Brightness', 'kaosslider' ), liquid: __( 'Intensity', 'kaosslider' ), drops: __( 'Lens strength', 'kaosslider' ) }[t], rangeCtl(fx.intensity, L((v) => { fx.intensity = v; }), { min: 0, max: 4, step: 0.1 })));
 		}
 		if (t !== 'panorama' && t !== 'liquid') {
 			add(field(__( 'Opacity', 'kaosslider' ), rangeCtl(fx.opacity, L((v) => { fx.opacity = v; }), { min: 0.05, max: 1, step: 0.05 })));
@@ -916,10 +921,10 @@
 		if (t === 'fluid' || t === 'panorama') {
 			add(field('', toggleCtl(fx.auto, N((v) => { fx.auto = v; }), t === 'fluid' ? __( 'Automatic splashes', 'kaosslider' ) : __( 'Automatic rotation', 'kaosslider' ))));
 		}
-		if (t !== 'panorama') {
+		if (t !== 'panorama' && t !== 'drops') {
 			add(field('', toggleCtl(fx.interactive, N((v) => { fx.interactive = v; }), __( 'Reacts to the mouse', 'kaosslider' ))));
 		}
-		if (t === 'fluid' || t === 'rays' || t === 'morph') {
+		if (t === 'fluid' || t === 'rays' || t === 'morph' || t === 'drops') {
 			add(field('', toggleCtl(fx.front, N((v) => { fx.front = v; }), __( 'In front of the layers', 'kaosslider' ))));
 		}
 		add(h('p', { class: 'kse-hint' }, __( 'WebGL effect: if the device does not support it, the normal slide background stays visible.', 'kaosslider' )));
@@ -2230,15 +2235,16 @@
 		if (!sl.fx) { sl.fx = { type: 'none', color: '#ffffff', count: 120, size: 3, speed: 1, opacity: 0.8, wind: 0, interactive: true, front: false }; }
 		const fx = sl.fx;
 		if (fx.intensity == null) { Object.assign(fx, { intensity: 1, x: 50, y: 0, text: 'KAOS|SLIDER|♥', image: '', interval: 4, auto: true, font: '' }); }
+		if (fx.drip == null) { fx.drip = 25; }
 		const FX_GROUPS = [
 			[__( 'Particles and weather', 'kaosslider' ), [['snow', __( 'Snow', 'kaosslider' )], ['rain', __( 'Rain', 'kaosslider' )], ['stars', __( 'Twinkling stars', 'kaosslider' )], ['bubbles', __( 'Bubbles', 'kaosslider' )], ['confetti', __( 'Confetti', 'kaosslider' )], ['network', __( 'Particle network', 'kaosslider' )], ['fireflies', __( 'Fireflies', 'kaosslider' )]]],
-			['WebGL', [['fluid', __( 'Fluid / ink', 'kaosslider' )], ['rays', __( 'Light rays', 'kaosslider' )], ['morph', __( 'Particles that become words', 'kaosslider' )], ['liquid', __( 'Liquid background distortion', 'kaosslider' )], ['panorama', __( '360° panorama', 'kaosslider' )]]]
+			['WebGL', [['fluid', __( 'Fluid / ink', 'kaosslider' )], ['rays', __( 'Light rays', 'kaosslider' )], ['morph', __( 'Particles that become words', 'kaosslider' )], ['liquid', __( 'Liquid background distortion', 'kaosslider' )], ['drops', __( 'Water drops', 'kaosslider' )], ['panorama', __( '360° panorama', 'kaosslider' )]]]
 		];
-		const GL = ['fluid', 'rays', 'morph', 'panorama', 'liquid'].includes(fx.type);
+		const GL = ['fluid', 'rays', 'morph', 'panorama', 'liquid', 'drops'].includes(fx.type);
 		const fxSec = section(__( 'Animated effect', 'kaosslider' ),
 			field(__( 'Type', 'kaosslider' ), groupSelectCtl(fx.type, FX_GROUPS, liveNow((v) => {
 				fx.type = v;
-				const presets = { snow: [140, 3, 1], rain: [220, 3, 1], stars: [160, 2.5, 1], bubbles: [50, 4, 1], confetti: [150, 4, 1], network: [80, 3, 1], fireflies: [45, 3, 1], fluid: [120, 3, 1], rays: [120, 3, 0.6], morph: [150, 3, 1], panorama: [120, 3, 1], liquid: [120, 3, 1] };
+				const presets = { snow: [140, 3, 1], rain: [220, 3, 1], stars: [160, 2.5, 1], bubbles: [50, 4, 1], confetti: [150, 4, 1], network: [80, 3, 1], fireflies: [45, 3, 1], fluid: [120, 3, 1], rays: [120, 3, 0.6], morph: [150, 3, 1], panorama: [120, 3, 1], liquid: [120, 3, 1], drops: [120, 3, 1] };
 				if (v === 'rays' && fx.color === '#ffffff') { fx.color = '#fff3d6'; }
 				if (v === 'fluid' && fx.color === '#ffffff') { fx.color = 'multi'; }
 				if (presets[v] && !fx._touched) { [fx.count, fx.size, fx.speed] = presets[v]; }

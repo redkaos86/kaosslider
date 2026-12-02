@@ -680,7 +680,7 @@
 
 	/* ---------- Effetti animati su canvas (particelle e meteo) ---------- */
 
-	var GL_FX = ['fluid', 'rays', 'morph', 'panorama', 'liquid'];
+	var GL_FX = ['fluid', 'rays', 'morph', 'panorama', 'liquid', 'drops'];
 	var CONFETTI = ['#ff5c6c', '#ffd166', '#06d6a0', '#118ab2', '#7c5cff', '#ffffff', '#ff8fab'];
 
 	function rnd(a, b) { return a + Math.random() * (b - a); }
