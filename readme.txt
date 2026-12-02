@@ -4,7 +4,7 @@ Tags: slider, carousel, hero, animation, video background
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.7
+Stable tag: 1.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,7 @@ Build fullscreen sliders, carousels and animated hero sections with a visual, la
 
 * Text, button, image, shape, hand-drawn and filmstrip layers, with entrance, exit and loop animations.
 * Particle text: headlines made of thousands of dots that gather into the letters and scatter away from the mouse.
+* Water drops on glass: drops that bend the background like little lenses, move with the mouse and run down with real drop physics.
 * Backgrounds with colors, gradients, images (with Ken Burns effect) or video (file, YouTube, Vimeo).
 * Slide transitions, parallax, animated canvas and WebGL effects, scroll-driven video.
 * Customisable scroll-down button that takes visitors to the content below the slider.
@@ -49,6 +50,10 @@ The plugin connects to external services only for the features that need them:
 7. WebGL light rays behind the slide content.
 
 == Changelog ==
+
+= 1.1.8 =
+* New: "Water drops" animated effect for slides (Slide → Animated effect → WebGL). Drops of water on the glass act as little lenses on the slide background image, with reflections and a darker rim; over a colour or gradient they look like clear glass. Set the quantity, size, opacity, lens strength and the water tint.
+* Some drops slide down by themselves, leaving a wet trail. The mouse moves the drops aside, and a drop can start running when the mouse passes over it: it speeds up from rest, heavier drops run faster and farther, it stops and starts again on the glass, loses water and finally stops, swallowing the small drops on its way.
 
 = 1.1.7 =
 * New: "Particles" entrance effect for text layers. The text is drawn by thousands of dots that fly in and gather into the letters, then move away from the mouse and come back. Set the particle size, speed, quantity and the scatter radius. The real text stays in the page for search engines and screen readers. Letters keep their colours, gradients, italics and line breaks, and the outlines stay sharp even with few dots.
