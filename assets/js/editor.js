@@ -1429,7 +1429,7 @@
 		const quick = { in: Object.assign({}, cfg.in, { delay: 0 }), out: cfg.out, loop: cfg.loop };
 		A.playIn(el, quick);
 		clearTimeout(S.testTimer);
-		S.testTimer = setTimeout(() => { if (!S.playing) { renderCanvas(); } }, cfg.in.effect === 'particles' ? 20000 : cfg.in.duration + cfg.in.stagger * 40 + 1500);
+		S.testTimer = setTimeout(() => { if (!S.playing) { renderCanvas(); } }, cfg.in.effect === 'particles' ? 60000 : cfg.in.duration + cfg.in.stagger * 40 + 1500);
 	}
 
 	/* ================= Timeline ================= */
@@ -2260,7 +2260,7 @@
 				if (presets[v] && !fx._touched) { [fx.count, fx.size, fx.speed] = presets[v]; }
 				if (v === 'drops' && !fx._touched) { Object.assign(fx, { opacity: 0.55, intensity: 0.7, drip: 20, color: '#ffffff' }); } // di partenza discrete: poche gocce, leggere
 				if (v === 'confetti' && fx.color === '#ffffff') { fx.color = 'multi'; }
-			})))
+			}), [['none', _x( 'None', 'effect', 'kaosslider' )]]))
 		);
 		if (GL) {
 			fxSec.append(glFxFields(fx));
@@ -2535,6 +2535,7 @@
 		if (particles) {
 			const pp = a.particles;
 			inSec.append(
+				field('', toggleCtl(!!pp.hover, liveNow((v) => { pp.hover = v; }), __( 'Normal text, particles only on hover', 'kaosslider' )), { help: __( 'The text looks normal and compact; when the mouse passes over it splits into particles, then comes back together. The duration above is then the fade-in time.', 'kaosslider' ) }),
 				field(__( 'Particle size', 'kaosslider' ), rangeCtl(pp.size, live((v) => { pp.size = v; }), { min: 0.5, max: 12, step: 0.5 }), { help: __( 'Diameter of each dot, in pixels.', 'kaosslider' ) }),
 				field(__( 'Particle speed', 'kaosslider' ), rangeCtl(pp.speed, live((v) => { pp.speed = v; }), { min: 0.1, max: 4, step: 0.1 }), { help: __( 'How lively the dots are and how fast they snap back after the mouse scatters them. The duration above is the time they take to gather into the text.', 'kaosslider' ) }),
 				field(__( 'Quantity', 'kaosslider' ), rangeCtl(pp.count, live((v) => { pp.count = v; }), { min: 5, max: 100, step: 5 }), { help: __( 'How densely the letters are filled with dots (more dots = sharper text, but heavier on small phones).', 'kaosslider' ) }),

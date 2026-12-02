@@ -186,12 +186,13 @@ $with_pt['slides'][0]['layers'][0]['anim']['in']      = array_merge(
 			'speed'  => 0,
 			'count'  => 1000,
 			'radius' => -5,
+			'hover'  => 1,
 		),
 	)
 );
 $pt_data = KaosSlider_Sanitizer::slider( $with_pt );
 $pt      = $pt_data['slides'][0]['layers'][0]['anim']['in'];
-$kaosslider_check( 'particles' === $pt['effect'] && 12 === (int) $pt['particles']['size'] && 100 === (int) $pt['particles']['count'] && 0 === (int) $pt['particles']['radius'], 'particelle: valori riportati nei limiti' );
+$kaosslider_check( 'particles' === $pt['effect'] && 12 === (int) $pt['particles']['size'] && 100 === (int) $pt['particles']['count'] && 0 === (int) $pt['particles']['radius'] && true === $pt['particles']['hover'], 'particelle: valori riportati nei limiti' );
 $kaosslider_check( false !== strpos( KaosSlider_Render::render( $id, $pt_data ), '&quot;effect&quot;:&quot;particles&quot;' ), 'particelle: impostazioni nel markup del livello' );
 
 $copy = KaosSlider_Store::duplicate( $id );

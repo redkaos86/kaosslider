@@ -248,7 +248,7 @@
 
 	function ptClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-	function Particles(layer, a, delay) {
+	function Particles(layer, a, delay, idle) {
 		var p = a.particles || {};
 		this.layer = layer;
 		this.animEl = layer.querySelector('.ks-anim');
@@ -266,11 +266,21 @@
 		this.dead = false;
 		this.ready = false;
 		this.lastTry = 0;
+		// A riposo: il testo vero resta visibile e compatto; le particelle compaiono solo quando il mouse ci passa sopra.
+		this.idle = !!idle;
+		this.active = false;
+		this.rest = 0;
 		if (!this.ctx) { this.dead = true; return; }
 		ptBind();
 		this.animEl.appendChild(this.canvas);
+		if (this.idle) {
+			this.t0 = performance.now() - this.duration * 3;
+			this.canvas.style.opacity = '0';
+			this.canvas.style.transition = 'opacity .14s';
+			layer.classList.add('ks-pidle');
+		}
 		this.ready = this.build();
-		if (this.ready) { layer.classList.add('ks-particles'); }
+		if (this.ready && !this.idle) { layer.classList.add('ks-particles'); }
 		var self = this;
 		this.raf = requestAnimationFrame(function (t) { self.frame(t); });
 		if (window.ResizeObserver) {
@@ -373,6 +383,8 @@
 		var pts = pick(edge, nEdge).concat(pick(fill, nFill));
 		this.n = n;
 		this.pad = pad;
+		this.tw = w;
+		this.th = h;
 		this.cw = cw;
 		this.ch = ch;
 		this.hx = new Float32Array(n); this.hy = new Float32Array(n);
@@ -413,8 +425,27 @@
 		var layer = this.layer;
 		layer.classList.remove('ks-particles');
 		var ok = this.build();
-		if (ok) { layer.classList.add('ks-particles'); }
+		if (ok && (!this.idle || this.active)) { layer.classList.add('ks-particles'); }
 		this.ready = ok;
+	};
+
+	/* Modalità a riposo: il mouse arriva sul testo -> il testo si scioglie in particelle; quando il mouse se ne va e le
+	 * particelle si sono ricomposte, il testo vero torna al suo posto (con una breve dissolvenza). */
+	Particles.prototype.activate = function () {
+		clearTimeout(this.clearTimer);
+		this.active = true;
+		this.rest = 0;
+		this.layer.classList.add('ks-particles');
+		this.canvas.style.opacity = '1';
+	};
+
+	Particles.prototype.deactivate = function () {
+		var self = this;
+		this.active = false;
+		this.layer.classList.remove('ks-particles');
+		this.canvas.style.opacity = '0';
+		clearTimeout(this.clearTimer);
+		this.clearTimer = setTimeout(function () { if (!self.dead && !self.active) { self.ctx.clearRect(0, 0, self.cw, self.ch); } }, 200);
 	};
 
 	Particles.prototype.frame = function (now) {
@@ -435,10 +466,23 @@
 		var rect = this.canvas.getBoundingClientRect();
 		if (rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth) { return; }
 
+		var near = false;
+		if (this.idle) {
+			var sc0 = rect.width / this.cw || 1;
+			var mx0 = (ptMouse.x - rect.left) / sc0;
+			var my0 = (ptMouse.y - rect.top) / sc0;
+			var mg = 14;
+			near = ptMouse.on && this.radius > 0 && mx0 > this.pad - mg && mx0 < this.pad + this.tw + mg && my0 > this.pad - mg && my0 < this.pad + this.th + mg;
+			if (!this.active) {
+				if (!near) { return; }
+				this.activate();
+			}
+		}
+
 		var n = this.n;
 		var D = this.duration;
 		var x = this.x, y = this.y, vx = this.vx, vy = this.vy, hx = this.hx, hy = this.hy;
-		var intro = el < D;
+		var intro = el < D && !this.idle;
 		var i;
 		if (intro) {
 			for (i = 0; i < n; i++) {
@@ -460,6 +504,7 @@
 			var my = (ptMouse.y - rect.top) / sc;
 			var act = ptMouse.on && R > 0 && mx > -R && my > -R && mx < this.cw + R && my < this.ch + R;
 			var push = R * 0.86 * k;
+			var dmax = 0;
 			for (i = 0; i < n; i++) {
 				var ax = (hx[i] - x[i]) * k - c * vx[i];
 				var ay = (hy[i] - y[i]) * k - c * vy[i];
@@ -478,6 +523,16 @@
 				vy[i] += ay * dt;
 				x[i] += vx[i] * dt;
 				y[i] += vy[i] * dt;
+				var dd = Math.abs(hx[i] - x[i]) + Math.abs(hy[i] - y[i]) + (Math.abs(vx[i]) + Math.abs(vy[i])) * 0.1;
+				if (dd > dmax) { dmax = dd; }
+			}
+			if (this.idle) {
+				if (!near && dmax < 0.35) {
+					this.rest += dt;
+					if (this.rest > 0.2) { this.deactivate(); return; }
+				} else {
+					this.rest = 0;
+				}
 			}
 		}
 
@@ -508,9 +563,11 @@
 		this.dead = true;
 		cancelAnimationFrame(this.raf);
 		clearTimeout(this.roTimer);
+		clearTimeout(this.clearTimer);
 		if (this.ro) { this.ro.disconnect(); }
 		if (this.canvas.parentNode) { this.canvas.parentNode.removeChild(this.canvas); }
 		this.layer.classList.remove('ks-particles');
+		this.layer.classList.remove('ks-pidle');
 	};
 
 	/* Ferma le animazioni del livello senza toccare le particelle (l'uscita le dissolve insieme al testo). */
@@ -566,8 +623,10 @@
 		if (particles) {
 			// Il livello compare al suo tempo; il testo vero resta invisibile e lo disegnano le particelle.
 			unsplit(inner);
-			anims.push(animEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: delay, fill: 'both' }));
-			layer._ksPart = new Particles(layer, a, delay);
+			var idle = !!(a.particles && a.particles.hover);
+			// A riposo il testo entra con una semplice dissolvenza; altrimenti i puntini volano a comporlo.
+			anims.push(animEl.animate([{ opacity: 0 }, { opacity: 1 }], idle ? { duration: duration, delay: delay, easing: ease(a.easing), fill: 'both' } : { duration: 1, delay: delay, fill: 'both' }));
+			layer._ksPart = new Particles(layer, a, delay, idle);
 		} else if (drawEls.length) {
 			anims = drawAnims(drawEls, delay, duration, ease(a.easing), false);
 		} else if (!frames) {

@@ -377,6 +377,7 @@ class KaosSlider_Sanitizer {
 			'speed'  => self::num( $p, 'speed', 1, 0.1, 4 ),
 			'count'  => self::num( $p, 'count', 60, 5, 100 ),
 			'radius' => self::num( $p, 'radius', 100, 0, 400 ),
+			'hover'  => self::bool( $p, 'hover', false ),
 		);
 	}
 

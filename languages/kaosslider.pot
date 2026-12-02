@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T10:56:49+00:00\n"
+"POT-Creation-Date: 2026-12-02T11:17:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: kaosslider\n"
@@ -178,7 +178,7 @@ msgstr ""
 #: assets/js/editor.js:2284
 #: assets/js/editor.js:2289
 #: assets/js/editor.js:2407
-#: assets/js/editor.js:2802
+#: assets/js/editor.js:2803
 msgid "Image"
 msgstr ""
 
@@ -187,7 +187,7 @@ msgstr ""
 #: assets/js/editor.js:803
 #: assets/js/editor.js:814
 #: assets/js/editor.js:1853
-#: assets/js/editor.js:2803
+#: assets/js/editor.js:2804
 msgid "Shape"
 msgstr ""
 
@@ -293,7 +293,7 @@ msgstr ""
 #: includes/integrations/class-kaosslider-elementor-widget.php:47
 #: assets/js/admin-list.js:186
 #: assets/js/block.js:57
-#: assets/js/editor.js:2697
+#: assets/js/editor.js:2698
 msgid "Slider"
 msgstr ""
 
@@ -317,7 +317,7 @@ msgid "Error"
 msgstr ""
 
 #: assets/js/admin-list.js:99
-#: assets/js/editor.js:2692
+#: assets/js/editor.js:2693
 msgid "Close"
 msgstr ""
 
@@ -378,8 +378,8 @@ msgstr ""
 
 #: assets/js/admin-list.js:186
 #: assets/js/admin-list.js:241
-#: assets/js/editor.js:2697
-#: assets/js/editor.js:2730
+#: assets/js/editor.js:2698
+#: assets/js/editor.js:2731
 msgid "Carousel"
 msgstr ""
 
@@ -455,7 +455,7 @@ msgid "Height of each card"
 msgstr ""
 
 #: assets/js/admin-list.js:260
-#: assets/js/editor.js:2707
+#: assets/js/editor.js:2708
 msgid "Fullscreen"
 msgstr ""
 
@@ -482,7 +482,7 @@ msgid "Real px sizes on every screen: on small ones, whatever goes beyond the sl
 msgstr ""
 
 #: assets/js/admin-list.js:281
-#: assets/js/editor.js:2710
+#: assets/js/editor.js:2711
 msgid "Responsive"
 msgstr ""
 
@@ -494,13 +494,13 @@ msgstr ""
 #: assets/js/admin-list.js:286
 #: assets/js/editor.js:2255
 #: assets/js/editor.js:2284
-#: assets/js/editor.js:2697
+#: assets/js/editor.js:2698
 msgid "Type"
 msgstr ""
 
 #: assets/js/admin-list.js:287
-#: assets/js/editor.js:2670
-#: assets/js/editor.js:2707
+#: assets/js/editor.js:2671
+#: assets/js/editor.js:2708
 msgid "Height"
 msgstr ""
 
@@ -624,7 +624,7 @@ msgid "White circle"
 msgstr ""
 
 #: assets/js/editor.js:32
-#: assets/js/editor.js:2793
+#: assets/js/editor.js:2794
 msgid "Mouse"
 msgstr ""
 
@@ -634,7 +634,7 @@ msgid "Scroll"
 msgstr ""
 
 #: assets/js/editor.js:33
-#: assets/js/editor.js:2793
+#: assets/js/editor.js:2794
 msgid "Long arrow"
 msgstr ""
 
@@ -655,8 +655,8 @@ msgid "Small triangle"
 msgstr ""
 
 #: assets/js/editor.js:37
-#: assets/js/editor.js:2797
 #: assets/js/editor.js:2798
+#: assets/js/editor.js:2799
 msgid "Your image"
 msgstr ""
 
@@ -708,7 +708,7 @@ msgstr ""
 
 #: assets/js/editor.js:46
 #: assets/js/editor.js:52
-#: assets/js/editor.js:2590
+#: assets/js/editor.js:2591
 msgid "Rotation"
 msgstr ""
 
@@ -716,7 +716,7 @@ msgstr ""
 #: assets/js/editor.js:52
 #: assets/js/editor.js:77
 #: assets/js/editor.js:2189
-#: assets/js/editor.js:2594
+#: assets/js/editor.js:2595
 msgid "Blur"
 msgstr ""
 
@@ -877,7 +877,7 @@ msgstr ""
 
 #: assets/js/editor.js:70
 #: assets/js/editor.js:81
-#: assets/js/editor.js:2735
+#: assets/js/editor.js:2736
 msgid "3D"
 msgstr ""
 
@@ -949,7 +949,7 @@ msgstr ""
 
 #: assets/js/editor.js:80
 #: assets/js/editor.js:1853
-#: assets/js/editor.js:2803
+#: assets/js/editor.js:2804
 msgid "Circle"
 msgstr ""
 
@@ -1044,10 +1044,10 @@ msgid "Centre left"
 msgstr ""
 
 #: assets/js/editor.js:92
-#: assets/js/editor.js:2663
 #: assets/js/editor.js:2664
-#: assets/js/editor.js:2673
-#: assets/js/editor.js:2811
+#: assets/js/editor.js:2665
+#: assets/js/editor.js:2674
+#: assets/js/editor.js:2812
 msgid "Centre"
 msgstr ""
 
@@ -1138,7 +1138,7 @@ msgid "Shortcode copied"
 msgstr ""
 
 #: assets/js/editor.js:530
-#: assets/js/editor.js:2921
+#: assets/js/editor.js:2922
 msgid "Back to the list"
 msgstr ""
 
@@ -1356,7 +1356,7 @@ msgid "Black and white (colour on hover)"
 msgstr ""
 
 #: assets/js/editor.js:851
-#: assets/js/editor.js:2755
+#: assets/js/editor.js:2756
 msgid "Pause on hover"
 msgstr ""
 
@@ -1389,7 +1389,7 @@ msgid "Drops of water on the glass that bend the slide background like little le
 msgstr ""
 
 #: assets/js/editor.js:887
-#: assets/js/editor.js:2549
+#: assets/js/editor.js:2550
 msgid "Words"
 msgstr ""
 
@@ -1428,7 +1428,7 @@ msgid "Image (optional)"
 msgstr ""
 
 #: assets/js/editor.js:896
-#: assets/js/editor.js:2540
+#: assets/js/editor.js:2541
 msgid "Quantity"
 msgstr ""
 
@@ -1489,7 +1489,7 @@ msgid "Number of rays"
 msgstr ""
 
 #: assets/js/editor.js:911
-#: assets/js/editor.js:2538
+#: assets/js/editor.js:2539
 msgid "Particle size"
 msgstr ""
 
@@ -1545,7 +1545,7 @@ msgstr ""
 #: assets/js/editor.js:2451
 #: assets/js/editor.js:2466
 #: assets/js/editor.js:2467
-#: assets/js/editor.js:2595
+#: assets/js/editor.js:2596
 msgid "Opacity"
 msgstr ""
 
@@ -1607,13 +1607,13 @@ msgstr ""
 #: assets/js/editor.js:1287
 #: assets/js/editor.js:2377
 #: assets/js/editor.js:2464
-#: assets/js/editor.js:2735
+#: assets/js/editor.js:2736
 msgid "Style"
 msgstr ""
 
 #: assets/js/editor.js:1288
 #: assets/js/editor.js:2377
-#: assets/js/editor.js:2810
+#: assets/js/editor.js:2811
 msgid "Animation"
 msgstr ""
 
@@ -1635,7 +1635,7 @@ msgid "Copy"
 msgstr ""
 
 #: assets/js/editor.js:1294
-#: assets/js/editor.js:2880
+#: assets/js/editor.js:2881
 msgid "Layer copied"
 msgstr ""
 
@@ -1676,7 +1676,7 @@ msgstr ""
 #: assets/js/editor.js:2283
 #: assets/js/editor.js:2458
 #: assets/js/editor.js:2477
-#: assets/js/editor.js:2806
+#: assets/js/editor.js:2807
 msgid "Background"
 msgstr ""
 
@@ -1696,7 +1696,7 @@ msgstr ""
 
 #: assets/js/editor.js:1314
 #: assets/js/editor.js:2224
-#: assets/js/editor.js:2695
+#: assets/js/editor.js:2696
 msgid "General"
 msgstr ""
 
@@ -1752,7 +1752,7 @@ msgstr ""
 #: assets/js/editor.js:1461
 #: assets/js/editor.js:2236
 #: assets/js/editor.js:2528
-#: assets/js/editor.js:2561
+#: assets/js/editor.js:2562
 msgid "Duration"
 msgstr ""
 
@@ -1821,8 +1821,8 @@ msgstr ""
 #: assets/js/editor.js:1863
 #: assets/js/editor.js:2292
 #: assets/js/editor.js:2377
-#: assets/js/editor.js:2659
-#: assets/js/editor.js:2811
+#: assets/js/editor.js:2660
+#: assets/js/editor.js:2812
 msgid "Position"
 msgstr ""
 
@@ -1959,7 +1959,7 @@ msgstr ""
 
 #: assets/js/editor.js:2157
 #: assets/js/editor.js:2291
-#: assets/js/editor.js:2567
+#: assets/js/editor.js:2568
 msgctxt "shadow"
 msgid "None"
 msgstr ""
@@ -1975,7 +1975,7 @@ msgid "Sharp"
 msgstr ""
 
 #: assets/js/editor.js:2157
-#: assets/js/editor.js:2653
+#: assets/js/editor.js:2654
 msgctxt "shadow"
 msgid "Custom"
 msgstr ""
@@ -1983,7 +1983,7 @@ msgstr ""
 #: assets/js/editor.js:2166
 #: assets/js/editor.js:2273
 #: assets/js/editor.js:2290
-#: assets/js/editor.js:2804
+#: assets/js/editor.js:2805
 msgid "Size"
 msgstr ""
 
@@ -2077,7 +2077,7 @@ msgid "Light matte texture, typical of frosted glass."
 msgstr ""
 
 #: assets/js/editor.js:2195
-#: assets/js/editor.js:2571
+#: assets/js/editor.js:2572
 msgid "Depth"
 msgstr ""
 
@@ -2108,7 +2108,7 @@ msgstr ""
 
 #: assets/js/editor.js:2235
 #: assets/js/editor.js:2521
-#: assets/js/editor.js:2559
+#: assets/js/editor.js:2560
 msgid "Effect"
 msgstr ""
 
@@ -2124,7 +2124,7 @@ msgstr ""
 
 #: assets/js/editor.js:2237
 #: assets/js/editor.js:2530
-#: assets/js/editor.js:2563
+#: assets/js/editor.js:2564
 msgid "Easing"
 msgstr ""
 
@@ -2206,6 +2206,12 @@ msgstr ""
 msgid "360° panorama"
 msgstr ""
 
+#: assets/js/editor.js:2263
+#: assets/js/editor.js:2293
+msgctxt "effect"
+msgid "None"
+msgstr ""
+
 #: assets/js/editor.js:2271
 msgid "You can enter several colours separated by commas (e.g. #ff0000,#ffd166). Empty with confetti = multicoloured."
 msgstr ""
@@ -2256,12 +2262,12 @@ msgid "Contain (whole, may leave edges)"
 msgstr ""
 
 #: assets/js/editor.js:2290
-#: assets/js/editor.js:2653
+#: assets/js/editor.js:2654
 msgid "Full width"
 msgstr ""
 
 #: assets/js/editor.js:2290
-#: assets/js/editor.js:2653
+#: assets/js/editor.js:2654
 msgid "Full height"
 msgstr ""
 
@@ -2291,11 +2297,6 @@ msgstr ""
 
 #: assets/js/editor.js:2293
 msgid "Ken Burns effect"
-msgstr ""
-
-#: assets/js/editor.js:2293
-msgctxt "effect"
-msgid "None"
 msgstr ""
 
 #: assets/js/editor.js:2293
@@ -2387,7 +2388,7 @@ msgid "0 = still. Usually the background has a low depth (1–3) and the foregro
 msgstr ""
 
 #: assets/js/editor.js:2311
-#: assets/js/editor.js:2574
+#: assets/js/editor.js:2575
 msgid "First turn on \"Mouse parallax\" in the slider settings."
 msgstr ""
 
@@ -2729,640 +2730,648 @@ msgid "The typewriter works on text layers: here the layer will fade in."
 msgstr ""
 
 #: assets/js/editor.js:2538
+msgid "Normal text, particles only on hover"
+msgstr ""
+
+#: assets/js/editor.js:2538
+msgid "The text looks normal and compact; when the mouse passes over it splits into particles, then comes back together. The duration above is then the fade-in time."
+msgstr ""
+
+#: assets/js/editor.js:2539
 msgid "Diameter of each dot, in pixels."
 msgstr ""
 
-#: assets/js/editor.js:2539
+#: assets/js/editor.js:2540
 msgid "Particle speed"
 msgstr ""
 
-#: assets/js/editor.js:2539
+#: assets/js/editor.js:2540
 msgid "How lively the dots are and how fast they snap back after the mouse scatters them. The duration above is the time they take to gather into the text."
 msgstr ""
 
-#: assets/js/editor.js:2540
+#: assets/js/editor.js:2541
 msgid "How densely the letters are filled with dots (more dots = sharper text, but heavier on small phones)."
 msgstr ""
 
-#: assets/js/editor.js:2541
+#: assets/js/editor.js:2542
 msgid "Scatter radius"
 msgstr ""
 
-#: assets/js/editor.js:2541
+#: assets/js/editor.js:2542
 msgid "How far from the mouse the dots are pushed away when you hover the text. 0 = they ignore the mouse."
 msgstr ""
 
-#: assets/js/editor.js:2543
+#: assets/js/editor.js:2544
 msgid "Press \"Test this layer\" to see the particles and try the mouse. The real text stays in the page (readable by search engines and screen readers)."
 msgstr ""
 
-#: assets/js/editor.js:2544
+#: assets/js/editor.js:2545
 msgid "The particles work on text layers: here the layer will fade in."
 msgstr ""
 
-#: assets/js/editor.js:2549
+#: assets/js/editor.js:2550
 msgid "Animate by"
 msgstr ""
 
-#: assets/js/editor.js:2549
+#: assets/js/editor.js:2550
 msgid "Block"
 msgstr ""
 
-#: assets/js/editor.js:2549
+#: assets/js/editor.js:2550
 msgid "Lines"
 msgstr ""
 
-#: assets/js/editor.js:2549
+#: assets/js/editor.js:2550
 msgid "Letters"
 msgstr ""
 
-#: assets/js/editor.js:2550
-#: assets/js/editor.js:2754
+#: assets/js/editor.js:2551
+#: assets/js/editor.js:2755
 msgid "Interval"
 msgstr ""
 
-#: assets/js/editor.js:2550
+#: assets/js/editor.js:2551
 msgid "Delay between one word/letter/line and the next."
 msgstr ""
 
-#: assets/js/editor.js:2553
+#: assets/js/editor.js:2554
 msgid "\"Reveal\" effect with split text: each part rises from under a mask. Great for hero headlines."
 msgstr ""
 
-#: assets/js/editor.js:2558
+#: assets/js/editor.js:2559
 msgid "Exit"
 msgstr ""
 
-#: assets/js/editor.js:2560
+#: assets/js/editor.js:2561
 msgid "End state"
 msgstr ""
 
-#: assets/js/editor.js:2562
+#: assets/js/editor.js:2563
 msgid "Time"
 msgstr ""
 
-#: assets/js/editor.js:2562
+#: assets/js/editor.js:2563
 msgid "0 = exits at the end of the slide. Otherwise, milliseconds from the start of the slide."
 msgstr ""
 
-#: assets/js/editor.js:2566
+#: assets/js/editor.js:2567
 msgid "Continuous animation"
 msgstr ""
 
-#: assets/js/editor.js:2567
+#: assets/js/editor.js:2568
 msgid "After the entrance"
 msgstr ""
 
-#: assets/js/editor.js:2567
-#: assets/js/editor.js:2810
+#: assets/js/editor.js:2568
+#: assets/js/editor.js:2811
 msgid "Pulse"
 msgstr ""
 
-#: assets/js/editor.js:2567
+#: assets/js/editor.js:2568
 msgid "Float"
 msgstr ""
 
-#: assets/js/editor.js:2567
+#: assets/js/editor.js:2568
 msgid "Continuous rotation"
 msgstr ""
 
-#: assets/js/editor.js:2567
+#: assets/js/editor.js:2568
 msgid "Swing"
 msgstr ""
 
-#: assets/js/editor.js:2567
+#: assets/js/editor.js:2568
 msgid "Blink"
 msgstr ""
 
-#: assets/js/editor.js:2570
-#: assets/js/editor.js:2750
+#: assets/js/editor.js:2571
+#: assets/js/editor.js:2751
 msgid "Mouse parallax"
 msgstr ""
 
-#: assets/js/editor.js:2573
+#: assets/js/editor.js:2574
 msgid "0 = still. The higher it is, the more the layer moves with the mouse: layers with different depths create the 3D effect."
 msgstr ""
 
-#: assets/js/editor.js:2587
+#: assets/js/editor.js:2588
 msgid "Move X"
 msgstr ""
 
-#: assets/js/editor.js:2588
+#: assets/js/editor.js:2589
 msgid "Move Y"
 msgstr ""
 
-#: assets/js/editor.js:2589
+#: assets/js/editor.js:2590
 msgid "Scale"
 msgstr ""
 
-#: assets/js/editor.js:2591
+#: assets/js/editor.js:2592
 msgid "3D rotation X"
 msgstr ""
 
-#: assets/js/editor.js:2592
+#: assets/js/editor.js:2593
 msgid "3D rotation Y"
 msgstr ""
 
-#: assets/js/editor.js:2593
+#: assets/js/editor.js:2594
 msgid "Skew"
 msgstr ""
 
-#: assets/js/editor.js:2596
+#: assets/js/editor.js:2597
 msgid "Rotation point"
 msgstr ""
 
-#: assets/js/editor.js:2625
+#: assets/js/editor.js:2626
 msgid "You are editing Desktop: tablet and mobile inherit these values."
 msgstr ""
 
-#: assets/js/editor.js:2626
+#: assets/js/editor.js:2627
 #, js-format
 msgid "You are editing %s: the values changed here apply only to this device."
 msgstr ""
 
-#: assets/js/editor.js:2629
+#: assets/js/editor.js:2630
 msgid "Align left"
 msgstr ""
 
-#: assets/js/editor.js:2629
+#: assets/js/editor.js:2630
 msgid "Centre horizontally"
 msgstr ""
 
-#: assets/js/editor.js:2629
+#: assets/js/editor.js:2630
 msgid "Align right"
 msgstr ""
 
-#: assets/js/editor.js:2632
+#: assets/js/editor.js:2633
 msgid "Top"
 msgstr ""
 
-#: assets/js/editor.js:2632
+#: assets/js/editor.js:2633
 msgid "Centre vertically"
 msgstr ""
 
-#: assets/js/editor.js:2632
+#: assets/js/editor.js:2633
 msgid "Bottom"
 msgstr ""
 
-#: assets/js/editor.js:2638
+#: assets/js/editor.js:2639
 #, js-format
 msgid "Anchor point: %s"
 msgstr ""
 
-#: assets/js/editor.js:2645
+#: assets/js/editor.js:2646
 msgid "Width and height in px, scaled proportionally on small screens."
 msgstr ""
 
-#: assets/js/editor.js:2646
+#: assets/js/editor.js:2647
 msgid "Takes up the full width of the slide; you can only move it vertically."
 msgstr ""
 
-#: assets/js/editor.js:2647
+#: assets/js/editor.js:2648
 msgid "Takes up the full height of the slide; you can only move it horizontally."
 msgstr ""
 
-#: assets/js/editor.js:2648
+#: assets/js/editor.js:2649
 msgid "Fills the whole slide, cropping the edges if the proportions do not match."
 msgstr ""
 
-#: assets/js/editor.js:2649
+#: assets/js/editor.js:2650
 msgid "Fits entirely inside the slide without cropping, leaving empty space at the sides if needed."
 msgstr ""
 
-#: assets/js/editor.js:2652
+#: assets/js/editor.js:2653
 msgid "Sizing"
 msgstr ""
 
-#: assets/js/editor.js:2653
+#: assets/js/editor.js:2654
 msgid "Mode"
 msgstr ""
 
-#: assets/js/editor.js:2653
+#: assets/js/editor.js:2654
 msgid "Cover the whole slide"
 msgstr ""
 
-#: assets/js/editor.js:2653
+#: assets/js/editor.js:2654
 msgid "Contain in the slide"
 msgstr ""
 
-#: assets/js/editor.js:2660
+#: assets/js/editor.js:2661
 msgid "X (horizontal)"
 msgstr ""
 
-#: assets/js/editor.js:2661
+#: assets/js/editor.js:2662
 msgid "Y (vertical)"
 msgstr ""
 
-#: assets/js/editor.js:2662
+#: assets/js/editor.js:2663
 msgid "Anchor"
 msgstr ""
 
-#: assets/js/editor.js:2662
+#: assets/js/editor.js:2663
 msgid "Which point of the layer sits at the X/Y coordinates."
 msgstr ""
 
-#: assets/js/editor.js:2663
+#: assets/js/editor.js:2664
 msgid "Vertical anchor"
 msgstr ""
 
-#: assets/js/editor.js:2663
+#: assets/js/editor.js:2664
 msgctxt "anchor"
 msgid "Top"
 msgstr ""
 
-#: assets/js/editor.js:2663
+#: assets/js/editor.js:2664
 msgctxt "anchor"
 msgid "Bottom"
 msgstr ""
 
-#: assets/js/editor.js:2664
+#: assets/js/editor.js:2665
 msgid "Horizontal anchor"
 msgstr ""
 
-#: assets/js/editor.js:2664
-#: assets/js/editor.js:2673
-#: assets/js/editor.js:2811
+#: assets/js/editor.js:2665
+#: assets/js/editor.js:2674
+#: assets/js/editor.js:2812
 msgid "Left"
 msgstr ""
 
-#: assets/js/editor.js:2664
-#: assets/js/editor.js:2673
-#: assets/js/editor.js:2811
+#: assets/js/editor.js:2665
+#: assets/js/editor.js:2674
+#: assets/js/editor.js:2812
 msgid "Right"
 msgstr ""
 
-#: assets/js/editor.js:2668
+#: assets/js/editor.js:2669
 msgid "Dimensions"
 msgstr ""
 
-#: assets/js/editor.js:2669
+#: assets/js/editor.js:2670
 msgid "Width"
 msgstr ""
 
-#: assets/js/editor.js:2669
+#: assets/js/editor.js:2670
 msgid "0 = automatic (the text does not wrap on its own)."
 msgstr ""
 
-#: assets/js/editor.js:2669
+#: assets/js/editor.js:2670
 msgid "0 = automatic."
 msgstr ""
 
-#: assets/js/editor.js:2670
+#: assets/js/editor.js:2671
 msgid "0 = automatic (original proportions)."
 msgstr ""
 
-#: assets/js/editor.js:2671
+#: assets/js/editor.js:2672
 msgid "Automatic size: the layer always follows the slide."
 msgstr ""
 
-#: assets/js/editor.js:2672
+#: assets/js/editor.js:2673
 msgid "Text size"
 msgstr ""
 
-#: assets/js/editor.js:2673
+#: assets/js/editor.js:2674
 msgid "Text alignment"
 msgstr ""
 
-#: assets/js/editor.js:2676
+#: assets/js/editor.js:2677
 msgid "Visibility"
 msgstr ""
 
-#: assets/js/editor.js:2677
+#: assets/js/editor.js:2678
 #, js-format
 msgid "Hide on %s"
 msgstr ""
 
-#: assets/js/editor.js:2679
+#: assets/js/editor.js:2680
 #, js-format
 msgid "Sizes in px refer to the %dpx canvas and shrink proportionally on smaller screens."
 msgstr ""
 
-#: assets/js/editor.js:2691
+#: assets/js/editor.js:2692
 msgid "Slider settings"
 msgstr ""
 
-#: assets/js/editor.js:2696
+#: assets/js/editor.js:2697
 msgid "Alias"
 msgstr ""
 
-#: assets/js/editor.js:2696
+#: assets/js/editor.js:2697
 #, js-format
 msgid "Also allows [kaosslider alias=\"%s\"]."
 msgstr ""
 
-#: assets/js/editor.js:2696
+#: assets/js/editor.js:2697
 msgid "name"
 msgstr ""
 
-#: assets/js/editor.js:2707
+#: assets/js/editor.js:2708
 msgid "Proportional"
 msgstr ""
 
-#: assets/js/editor.js:2707
+#: assets/js/editor.js:2708
 msgid "Takes up the full height of the window."
 msgstr ""
 
-#: assets/js/editor.js:2707
+#: assets/js/editor.js:2708
 msgid "Height = canvas height, reduced proportionally on narrow screens."
 msgstr ""
 
-#: assets/js/editor.js:2708
+#: assets/js/editor.js:2709
 msgid "Subtract from the height"
 msgstr ""
 
-#: assets/js/editor.js:2708
+#: assets/js/editor.js:2709
 msgid "E.g. the header height, if the slider must fit entirely above the fold."
 msgstr ""
 
-#: assets/js/editor.js:2709
+#: assets/js/editor.js:2710
 msgid "Full width (breaks out of the theme container)"
 msgstr ""
 
-#: assets/js/editor.js:2712
+#: assets/js/editor.js:2713
 msgid "On screens narrower than the canvas, layers and texts shrink proportionally (the tablet/mobile versions can still be customised)."
 msgstr ""
 
-#: assets/js/editor.js:2713
+#: assets/js/editor.js:2714
 msgid "Real px sizes on every screen: on narrower ones, whatever goes beyond the slide is cut off."
 msgstr ""
 
-#: assets/js/editor.js:2714
+#: assets/js/editor.js:2715
 msgid "Slider background"
 msgstr ""
 
-#: assets/js/editor.js:2717
+#: assets/js/editor.js:2718
 msgid "Card size (canvas)"
 msgstr ""
 
-#: assets/js/editor.js:2717
+#: assets/js/editor.js:2718
 msgid "Canvas size"
 msgstr ""
 
-#: assets/js/editor.js:2719
+#: assets/js/editor.js:2720
 msgid "Reference size of each card. Cards adapt to the available width keeping their proportions."
 msgstr ""
 
-#: assets/js/editor.js:2720
+#: assets/js/editor.js:2721
 msgid "Work area where you position the layers. On screens narrower than the canvas, everything is reduced proportionally."
 msgstr ""
 
-#: assets/js/editor.js:2724
+#: assets/js/editor.js:2725
 msgctxt "width abbreviation"
 msgid "W"
 msgstr ""
 
-#: assets/js/editor.js:2725
+#: assets/js/editor.js:2726
 msgctxt "height abbreviation"
 msgid "H"
 msgstr ""
 
-#: assets/js/editor.js:2732
+#: assets/js/editor.js:2733
 #, js-format
 msgid "Visible cards · %s"
 msgstr ""
 
-#: assets/js/editor.js:2734
+#: assets/js/editor.js:2735
 msgid "Space between cards"
 msgstr ""
 
-#: assets/js/editor.js:2735
+#: assets/js/editor.js:2736
 msgid "Flat"
 msgstr ""
 
-#: assets/js/editor.js:2735
+#: assets/js/editor.js:2736
 msgid "Centre zoom"
 msgstr ""
 
-#: assets/js/editor.js:2736
+#: assets/js/editor.js:2737
 msgid "The active card sits in the centre and the side ones rotate or shrink. It looks best with 3 visible cards."
 msgstr ""
 
-#: assets/js/editor.js:2736
+#: assets/js/editor.js:2737
 msgid "Identical cards side by side."
 msgstr ""
 
-#: assets/js/editor.js:2741
+#: assets/js/editor.js:2742
 msgid "Scroll-driven video"
 msgstr ""
 
-#: assets/js/editor.js:2742
+#: assets/js/editor.js:2743
 msgid "Enable"
 msgstr ""
 
-#: assets/js/editor.js:2743
+#: assets/js/editor.js:2744
 msgid "The background video (file) of the first slide moves forwards and backwards with the scroll, while the slide stays fixed on screen. The other slides are not shown."
 msgstr ""
 
-#: assets/js/editor.js:2744
+#: assets/js/editor.js:2745
 msgid "Scroll length"
 msgstr ""
 
-#: assets/js/editor.js:2744
+#: assets/js/editor.js:2745
 msgid "In % of the screen height (300 = three screens of scrolling to see the whole video)."
 msgstr ""
 
-#: assets/js/editor.js:2745
+#: assets/js/editor.js:2746
 msgid "For smooth scrubbing use a short MP4 (5–15 s) with a keyframe every few frames, e.g. with ffmpeg: -g 5. Visible only on the site and in the preview."
 msgstr ""
 
-#: assets/js/editor.js:2747
+#: assets/js/editor.js:2748
 msgid "Playback"
 msgstr ""
 
-#: assets/js/editor.js:2748
+#: assets/js/editor.js:2749
 msgid "Default transition"
 msgstr ""
 
-#: assets/js/editor.js:2748
+#: assets/js/editor.js:2749
 msgid "Each slide can use a different one (slide panel)."
 msgstr ""
 
-#: assets/js/editor.js:2749
+#: assets/js/editor.js:2750
 msgid "Transition speed"
 msgstr ""
 
-#: assets/js/editor.js:2750
+#: assets/js/editor.js:2751
 msgid "Layers and background follow the mouse according to the \"depth\" set on each one. Desktop computers only."
 msgstr ""
 
-#: assets/js/editor.js:2751
+#: assets/js/editor.js:2752
 msgid "Parallax intensity"
 msgstr ""
 
-#: assets/js/editor.js:2752
+#: assets/js/editor.js:2753
 msgid "Background parallax on scroll"
 msgstr ""
 
-#: assets/js/editor.js:2752
+#: assets/js/editor.js:2753
 msgid "The background scrolls more slowly than the page."
 msgstr ""
 
-#: assets/js/editor.js:2753
+#: assets/js/editor.js:2754
 msgid "Autoplay"
 msgstr ""
 
-#: assets/js/editor.js:2754
+#: assets/js/editor.js:2755
 msgid "Default slide duration"
 msgstr ""
 
-#: assets/js/editor.js:2756
+#: assets/js/editor.js:2757
 msgid "Start over after the last slide"
 msgstr ""
 
-#: assets/js/editor.js:2759
+#: assets/js/editor.js:2760
 msgid "Navigation"
 msgstr ""
 
-#: assets/js/editor.js:2760
+#: assets/js/editor.js:2761
 msgid "Arrows"
 msgstr ""
 
-#: assets/js/editor.js:2761
+#: assets/js/editor.js:2762
 msgid "Dots"
 msgstr ""
 
-#: assets/js/editor.js:2762
+#: assets/js/editor.js:2763
 msgid "Progress bar"
 msgstr ""
 
-#: assets/js/editor.js:2763
+#: assets/js/editor.js:2764
 msgid "Swipe / drag"
 msgstr ""
 
-#: assets/js/editor.js:2764
+#: assets/js/editor.js:2765
 msgid "Keyboard arrows"
 msgstr ""
 
-#: assets/js/editor.js:2765
+#: assets/js/editor.js:2766
 msgid "Navigation colour"
 msgstr ""
 
-#: assets/js/editor.js:2775
+#: assets/js/editor.js:2776
 msgid "Scroll-down button"
 msgstr ""
 
-#: assets/js/editor.js:2776
+#: assets/js/editor.js:2777
 msgid "Show the scroll-down button"
 msgstr ""
 
-#: assets/js/editor.js:2776
+#: assets/js/editor.js:2777
 msgid "A button on the slider that takes visitors to the content right below it."
 msgstr ""
 
-#: assets/js/editor.js:2792
+#: assets/js/editor.js:2793
 msgid "Ready-made styles"
 msgstr ""
 
-#: assets/js/editor.js:2792
+#: assets/js/editor.js:2793
 msgid "Click a style to start from it, then fine-tune everything below."
 msgstr ""
 
-#: assets/js/editor.js:2793
+#: assets/js/editor.js:2794
 msgid "Chevron"
 msgstr ""
 
-#: assets/js/editor.js:2793
+#: assets/js/editor.js:2794
 msgid "Double chevron"
 msgstr ""
 
-#: assets/js/editor.js:2793
+#: assets/js/editor.js:2794
 msgid "Arrow"
 msgstr ""
 
-#: assets/js/editor.js:2793
+#: assets/js/editor.js:2794
 msgid "Triangle"
 msgstr ""
 
-#: assets/js/editor.js:2801
+#: assets/js/editor.js:2802
 msgid "Icon"
 msgstr ""
 
-#: assets/js/editor.js:2802
+#: assets/js/editor.js:2803
 msgid "A GIF, PNG or SVG of your own (animated GIFs work too)."
 msgstr ""
 
-#: assets/js/editor.js:2803
+#: assets/js/editor.js:2804
 msgid "Rounded"
 msgstr ""
 
-#: assets/js/editor.js:2803
+#: assets/js/editor.js:2804
 msgid "Square"
 msgstr ""
 
-#: assets/js/editor.js:2803
+#: assets/js/editor.js:2804
 msgid "No shape"
 msgstr ""
 
-#: assets/js/editor.js:2805
+#: assets/js/editor.js:2806
 msgid "Icon colour"
 msgstr ""
 
-#: assets/js/editor.js:2807
+#: assets/js/editor.js:2808
 msgid "Border colour"
 msgstr ""
 
-#: assets/js/editor.js:2808
+#: assets/js/editor.js:2809
 msgid "Border thickness"
 msgstr ""
 
-#: assets/js/editor.js:2809
+#: assets/js/editor.js:2810
 msgid "Glass effect (blurs what is behind)"
 msgstr ""
 
-#: assets/js/editor.js:2810
+#: assets/js/editor.js:2811
 msgid "Up and down"
 msgstr ""
 
-#: assets/js/editor.js:2810
+#: assets/js/editor.js:2811
 msgid "None"
 msgstr ""
 
-#: assets/js/editor.js:2812
+#: assets/js/editor.js:2813
 msgid "Distance from the bottom"
 msgstr ""
 
-#: assets/js/editor.js:2812
+#: assets/js/editor.js:2813
 msgid "With the dots visible, a centred button sits a little higher so they do not overlap."
 msgstr ""
 
-#: assets/js/editor.js:2813
+#: assets/js/editor.js:2814
 msgid "Text under the icon"
 msgstr ""
 
-#: assets/js/editor.js:2813
+#: assets/js/editor.js:2814
 msgid "e.g. Scroll"
 msgstr ""
 
-#: assets/js/editor.js:2813
+#: assets/js/editor.js:2814
 msgid "Optional. Leave it empty to show only the icon."
 msgstr ""
 
-#: assets/js/editor.js:2814
+#: assets/js/editor.js:2815
 msgid "Space for a fixed header"
 msgstr ""
 
-#: assets/js/editor.js:2814
+#: assets/js/editor.js:2815
 msgid "If the site has a fixed header, enter its height: the page stops right below it instead of underneath."
 msgstr ""
 
-#: assets/js/editor.js:2815
+#: assets/js/editor.js:2816
 msgid "Hide on phones"
 msgstr ""
 
-#: assets/js/editor.js:2827
+#: assets/js/editor.js:2828
 msgid "Saving…"
 msgstr ""
 
-#: assets/js/editor.js:2839
+#: assets/js/editor.js:2840
 msgid "Slider saved"
 msgstr ""
 
-#: assets/js/editor.js:2842
+#: assets/js/editor.js:2843
 #, js-format
 msgid "Error: %s"
 msgstr ""
 
-#: assets/js/editor.js:2921
+#: assets/js/editor.js:2922
 #, js-format
 msgid "Unable to load the slider: %s"
 msgstr ""

@@ -191,6 +191,8 @@
 .kaosslider .ks-particles .ks-inner * { color: transparent !important; -webkit-text-fill-color: transparent !important; -webkit-text-stroke-color: transparent !important; text-shadow: none !important; }
 .kaosslider .ks-particles .ks-gradtext { background-image: none !important; }
 .kaosslider .ks-pcanvas { position: absolute; z-index: 1; pointer-events: none; }
+.kaosslider .ks-pidle .ks-inner,
+.kaosslider .ks-pidle .ks-inner * { transition: color .14s, -webkit-text-fill-color .14s; }
 .kaosslider .ks-caret::after { content: ""; display: inline-block; width: .07em; height: .95em; margin-left: .06em; vertical-align: -.1em; background: currentColor; animation: ks-caret 1s steps(1) infinite; }
 .kaosslider .ks-gradtext.ks-caret::after { background: #fff; }
 @keyframes ks-caret { 50% { opacity: 0; } }
