@@ -4,7 +4,7 @@ Tags: slider, carousel, hero, animation, video background
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.8
+Stable tag: 1.1.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,10 @@ The plugin connects to external services only for the features that need them:
 7. WebGL light rays behind the slide content.
 
 == Changelog ==
+
+= 1.1.9 =
+* New: "Normal text, particles only on hover" for the Particles effect. The text looks normal and compact; when the mouse passes over it dissolves smoothly into particles that scatter away from the cursor, then it comes back together and the normal text fades back in.
+* Fixed: the animated effect menu of a slide had no "None" option to turn the effect off.
 
 = 1.1.8 =
 * New: "Water drops" animated effect for slides (Slide → Animated effect → WebGL). Drops of water on the glass act as little lenses on the slide background image, with reflections and a darker rim; over a colour or gradient they look like clear glass. Set the quantity, size, opacity, lens strength and the water tint.
