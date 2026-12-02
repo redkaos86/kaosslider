@@ -3329,12 +3329,12 @@ msgstr "Gocce d'acqua"
 
 #: assets/js/editor.js:896
 msgid "How many drops cover the glass: for a light touch use a low value."
-msgstr ""
+msgstr "Quante gocce coprono il vetro: per un tocco leggero usa un valore basso."
 
 #: assets/js/editor.js:897
 msgid "Water tint"
-msgstr ""
+msgstr "Colore dell'acqua"
 
 #: assets/js/editor.js:897
 msgid "White = clear water. Any other colour tints the drops."
-msgstr ""
+msgstr "Bianco = acqua trasparente. Qualsiasi altro colore tinge le gocce."
