@@ -270,6 +270,7 @@
 		this.idle = !!idle;
 		this.active = false;
 		this.rest = 0;
+		this.solidA = 1; // quanto è visibile il testo pieno disegnato nella tela (1 = tutto, 0 = solo particelle)
 		if (!this.ctx) { this.dead = true; return; }
 		ptBind();
 		this.animEl.appendChild(this.canvas);
@@ -382,6 +383,7 @@
 		};
 		var pts = pick(edge, nEdge).concat(pick(fill, nFill));
 		this.n = n;
+		this.solid = off; // il testo pieno così come è stato misurato: serve a sfumare il passaggio tra testo e particelle
 		this.pad = pad;
 		this.tw = w;
 		this.th = h;
@@ -435,7 +437,9 @@
 		clearTimeout(this.clearTimer);
 		this.active = true;
 		this.rest = 0;
+		this.solidA = 1; // si parte dal testo pieno (uguale a quello vero), poi sfuma mentre le particelle si staccano
 		this.layer.classList.add('ks-particles');
+		this.canvas.style.transition = 'none';
 		this.canvas.style.opacity = '1';
 	};
 
@@ -443,6 +447,7 @@
 		var self = this;
 		this.active = false;
 		this.layer.classList.remove('ks-particles');
+		this.canvas.style.transition = 'opacity .16s';
 		this.canvas.style.opacity = '0';
 		clearTimeout(this.clearTimer);
 		this.clearTimer = setTimeout(function () { if (!self.dead && !self.active) { self.ctx.clearRect(0, 0, self.cw, self.ch); } }, 200);
@@ -527,9 +532,12 @@
 				if (dd > dmax) { dmax = dd; }
 			}
 			if (this.idle) {
-				if (!near && dmax < 0.35) {
+				// Il testo pieno sfuma via (0,22 s) appena il mouse è sul testo o le particelle sono lontane da casa, e torna (0,4 s) quando si sono ricomposte.
+				var tgt = (near || dmax > 0.6) ? 0 : 1;
+				this.solidA = ptClamp(this.solidA + (tgt > this.solidA ? dt / 0.4 : -dt / 0.22), 0, 1);
+				if (!near && dmax < 0.35 && this.solidA >= 0.99) {
 					this.rest += dt;
-					if (this.rest > 0.2) { this.deactivate(); return; }
+					if (this.rest > 0.15) { this.deactivate(); return; }
 				} else {
 					this.rest = 0;
 				}
@@ -539,7 +547,12 @@
 		var ctx = this.ctx;
 		ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 		ctx.clearRect(0, 0, this.cw, this.ch);
-		ctx.globalAlpha = ptClamp(el / (D * 0.3), 0, 1);
+		if (this.idle) {
+			if (this.solidA > 0.001) { ctx.globalAlpha = this.solidA; ctx.drawImage(this.solid, 0, 0, this.cw, this.ch); }
+			ctx.globalAlpha = 1 - 0.85 * this.solidA; // sopra il testo pieno i puntini restano quasi invisibili
+		} else {
+			ctx.globalAlpha = ptClamp(el / (D * 0.3), 0, 1);
+		}
 		var r = this.size / 2;
 		var tt = el * 0.0011 * this.speed;
 		var amp = Math.min(1.1, this.size * 0.4); // movimento a riposo proporzionato ai puntini: sul testo piccolo non sfoca le lettere
