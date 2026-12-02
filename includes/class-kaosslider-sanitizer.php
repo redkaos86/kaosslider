@@ -13,7 +13,7 @@ class KaosSlider_Sanitizer {
 	const ANIM_EFFECTS = array(
 		'none', 'fade', 'fadeUp', 'fadeDown', 'fadeLeft', 'fadeRight', 'zoomIn', 'zoomOut',
 		'rotateIn', 'blurIn', 'maskUp', 'maskLeft', 'flipUp', 'revealUp', 'skewIn', 'dropIn',
-		'bounceIn', 'elasticUp', 'lightSpeed', 'rollIn', 'swingIn', 'zoomBlur', 'scaleX', 'scaleY', 'rotateY', 'typewriter', 'custom', 'draw',
+		'bounceIn', 'elasticUp', 'lightSpeed', 'rollIn', 'swingIn', 'zoomBlur', 'scaleX', 'scaleY', 'rotateY', 'typewriter', 'particles', 'custom', 'draw',
 	);
 	const TRANSITIONS  = array(
 		'fade', 'fadeBlack', 'slide', 'slideV', 'slideOver', 'slideReveal', 'parallax', 'zoom', 'zoomOut', 'zoomBlur', 'blur',
@@ -334,6 +334,7 @@ class KaosSlider_Sanitizer {
 					'split'    => self::enum( $in, 'split', array( 'none', 'words', 'chars', 'lines' ), 'none' ),
 					'stagger'  => self::num( $in, 'stagger', 60, 0, 2000 ),
 					'custom'   => self::custom_anim( $in ),
+					'particles' => self::particles( $in ),
 				),
 				'out'  => array(
 					'effect'   => self::enum( $outa, 'effect', self::ANIM_EFFECTS, 'none' ),
@@ -359,6 +360,19 @@ class KaosSlider_Sanitizer {
 			$p . 'Density'  => self::num( $style, $p . 'Density', 0, 0, 100 ),
 			$p . 'Distance' => self::num( $style, $p . 'Distance', 8, 0, 300 ),
 			$p . 'Angle'    => self::num( $style, $p . 'Angle', 90, 0, 360 ),
+		);
+	}
+
+	/**
+	 * Effetto "Particelle" del testo: dimensione, velocità, quantità e raggio di dispersione col mouse.
+	 */
+	public static function particles( $a ) {
+		$p = isset( $a['particles'] ) && is_array( $a['particles'] ) ? $a['particles'] : array();
+		return array(
+			'size'   => self::num( $p, 'size', 2.5, 0.5, 12 ),
+			'speed'  => self::num( $p, 'speed', 1, 0.1, 4 ),
+			'count'  => self::num( $p, 'count', 60, 5, 100 ),
+			'radius' => self::num( $p, 'radius', 100, 0, 400 ),
 		);
 	}
 

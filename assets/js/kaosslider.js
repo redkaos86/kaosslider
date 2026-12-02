@@ -81,7 +81,7 @@
 
 	function framesFor(effect, custom, s) {
 		if (effect === 'custom') { return customFrames(custom, s); }
-		if (effect === 'typewriter') { return [{ opacity: 0 }, { opacity: 1 }]; }
+		if (effect === 'typewriter' || effect === 'particles') { return [{ opacity: 0 }, { opacity: 1 }]; }
 		if (KEYFRAMES[effect]) { return KEYFRAMES[effect]; }
 		if (FROM[effect]) { return [FROM[effect], identityOf(FROM[effect])]; }
 		return null;
@@ -227,13 +227,289 @@
 		return layer._ksCfg;
 	}
 
-	function stopLayer(layer) {
+	/* ---------- Testo a particelle ----------
+	 * Il testo vero resta nella pagina, invisibile; una tela sopra lo ridisegna con migliaia di punti.
+	 * Le lettere si leggono dalla posizione reale di ogni carattere, così a capo, grassetto, corsivo, colori e
+	 * testo sfumato sono quelli del livello. Entrata: i punti volano dal caos alle lettere; poi restano vivi
+	 * (appena in movimento) e scappano dal mouse nel raggio scelto, tornando a posto con una molla. */
+
+	var ptMouse = { x: -9999, y: -9999, on: false };
+	var ptBound = false;
+
+	function ptBind() {
+		if (ptBound) { return; }
+		ptBound = true;
+		var off = function () { ptMouse.on = false; };
+		document.addEventListener('pointermove', function (e) { ptMouse.x = e.clientX; ptMouse.y = e.clientY; ptMouse.on = true; }, { passive: true });
+		document.addEventListener('pointerleave', off);
+		document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) { off(); } });
+		window.addEventListener('blur', off);
+	}
+
+	function ptClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+	function Particles(layer, a, delay) {
+		var p = a.particles || {};
+		this.layer = layer;
+		this.animEl = layer.querySelector('.ks-anim');
+		this.inner = layer.querySelector('.ks-inner');
+		this.size = ptClamp(+p.size || 2.5, 0.5, 12);
+		this.speed = ptClamp(p.speed != null ? +p.speed : 1, 0.1, 4);
+		this.count = ptClamp(+p.count || 60, 5, 100);
+		this.radius = p.radius != null ? ptClamp(+p.radius, 0, 400) : 100;
+		this.duration = Math.max(300, +a.duration || 1500);
+		this.t0 = performance.now() + (+delay || 0);
+		this.canvas = document.createElement('canvas');
+		this.canvas.className = 'ks-pcanvas';
+		this.canvas.setAttribute('aria-hidden', 'true');
+		this.ctx = this.canvas.getContext('2d');
+		this.dead = false;
+		this.ready = false;
+		this.lastTry = 0;
+		if (!this.ctx) { this.dead = true; return; }
+		ptBind();
+		this.animEl.appendChild(this.canvas);
+		this.ready = this.build();
+		if (this.ready) { layer.classList.add('ks-particles'); }
+		var self = this;
+		this.raf = requestAnimationFrame(function (t) { self.frame(t); });
+		if (window.ResizeObserver) {
+			this.ro = new ResizeObserver(function () {
+				clearTimeout(self.roTimer);
+				self.roTimer = setTimeout(function () { if (!self.dead) { self.rebuild(); } }, 150);
+			});
+			this.ro.observe(this.inner);
+		}
+		if (document.fonts && document.fonts.ready) {
+			document.fonts.ready.then(function () { if (!self.dead && performance.now() < self.t0 + self.duration * 0.1) { self.rebuild(); } });
+		}
+	}
+
+	/* Misura il testo, lo disegna su una tela nascosta e ne campiona i punti. Restituisce false se il livello non è ancora visibile. */
+	Particles.prototype.build = function () {
+		var inner = this.inner;
+		var w = inner.offsetWidth;
+		var h = inner.offsetHeight;
+		if (!w || !h) { return false; }
+		var pad = Math.min(260, Math.max(40, Math.round(this.radius * 0.9)));
+		var cw = w + pad * 2;
+		var ch = h + pad * 2;
+		var rect = inner.getBoundingClientRect();
+		var sc = rect.width / w || 1;
+		var off = document.createElement('canvas');
+		off.width = cw;
+		off.height = ch;
+		var ctx = off.getContext('2d', { willReadFrequently: true });
+		if (!ctx) { return false; }
+		var cs = getComputedStyle(inner);
+		var grad = null;
+		if (inner.classList.contains('ks-gradtext')) {
+			var stops = (cs.backgroundImage || '').match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi);
+			if (stops && stops.length > 1) {
+				grad = ctx.createLinearGradient(pad, 0, pad + w, 0);
+				stops.forEach(function (c, i) { try { grad.addColorStop(i / (stops.length - 1), c); } catch (e) {} });
+			}
+		}
+		ctx.textBaseline = 'alphabetic';
+		var walker = document.createTreeWalker(inner, NodeFilter.SHOW_TEXT, null, false);
+		var range = document.createRange();
+		var node;
+		while ((node = walker.nextNode())) {
+			var txt = node.nodeValue;
+			if (!/\S/.test(txt)) { continue; }
+			var pe = node.parentNode;
+			var st = getComputedStyle(pe);
+			ctx.font = st.fontStyle + ' ' + st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily;
+			ctx.fillStyle = grad || st.color;
+			var fs = parseFloat(st.fontSize) || 16;
+			for (var i = 0; i < txt.length;) {
+				var len = (txt.charCodeAt(i) >= 0xD800 && txt.charCodeAt(i) < 0xDC00) ? 2 : 1;
+				var chr = txt.substr(i, len);
+				var at = i;
+				i += len;
+				if (/\s/.test(chr)) { continue; }
+				range.setStart(node, at);
+				range.setEnd(node, at + len);
+				var rr = range.getClientRects();
+				if (!rr.length) { continue; }
+				if (st.textTransform === 'uppercase') { chr = chr.toUpperCase(); } else if (st.textTransform === 'lowercase') { chr = chr.toLowerCase(); }
+				var asc = ctx.measureText(chr).fontBoundingBoxAscent || fs * 0.8;
+				ctx.fillText(chr, (rr[0].left - rect.left) / sc + pad, (rr[0].top - rect.top) / sc + pad + asc);
+			}
+		}
+		var data = ctx.getImageData(0, 0, cw, ch).data;
+		var g = 2;
+		while ((cw * ch) / (g * g) > 300000) { g++; }
+		var pts = [];
+		for (var y = 0; y < ch; y += g) {
+			for (var x = 0; x < cw; x += g) {
+				if (data[(y * cw + x) * 4 + 3] > 110) { pts.push((y * cw + x) * 4); }
+			}
+		}
+		if (!pts.length) { return false; }
+		var cap = window.innerWidth < 700 ? 2500 : 6000;
+		var n = Math.max(Math.min(pts.length, 40), Math.min(cap, Math.round(pts.length * this.count / 100)));
+		for (var s = 0; s < n; s++) { // scelta casuale senza ripetizioni
+			var j = s + Math.floor(Math.random() * (pts.length - s));
+			var tmp = pts[s]; pts[s] = pts[j]; pts[j] = tmp;
+		}
+		this.n = n;
+		this.pad = pad;
+		this.cw = cw;
+		this.ch = ch;
+		this.hx = new Float32Array(n); this.hy = new Float32Array(n);
+		this.x = new Float32Array(n); this.y = new Float32Array(n);
+		this.vx = new Float32Array(n); this.vy = new Float32Array(n);
+		this.sx = new Float32Array(n); this.sy = new Float32Array(n);
+		this.dl = new Float32Array(n); this.ph = new Float32Array(n);
+		var buckets = {};
+		for (var k = 0; k < n; k++) {
+			var o = pts[k];
+			var px = (o / 4) % cw;
+			var py = Math.floor(o / 4 / cw);
+			this.hx[k] = px + (Math.random() - 0.5) * g;
+			this.hy[k] = py + (Math.random() - 0.5) * g;
+			this.x[k] = this.hx[k];
+			this.y[k] = this.hy[k];
+			this.sx[k] = Math.random() * cw;
+			this.sy[k] = Math.random() * ch;
+			this.dl[k] = Math.random();
+			this.ph[k] = Math.random() * 6.2832;
+			var key = (data[o] >> 4) + ',' + (data[o + 1] >> 4) + ',' + (data[o + 2] >> 4);
+			(buckets[key] || (buckets[key] = { css: 'rgb(' + data[o] + ',' + data[o + 1] + ',' + data[o + 2] + ')', idx: [] })).idx.push(k);
+		}
+		this.buckets = Object.keys(buckets).map(function (b) { return buckets[b]; });
+		var dpr = Math.min(2, window.devicePixelRatio || 1);
+		this.dpr = dpr;
+		this.canvas.width = Math.round(cw * dpr);
+		this.canvas.height = Math.round(ch * dpr);
+		this.canvas.style.width = cw + 'px';
+		this.canvas.style.height = ch + 'px';
+		this.canvas.style.left = (inner.offsetLeft - pad) + 'px';
+		this.canvas.style.top = (inner.offsetTop - pad) + 'px';
+		return true;
+	};
+
+	/* Il testo ha cambiato misura (finestra, font): si ricampiona. Il colore va letto con il testo visibile. */
+	Particles.prototype.rebuild = function () {
+		var layer = this.layer;
+		layer.classList.remove('ks-particles');
+		var ok = this.build();
+		if (ok) { layer.classList.add('ks-particles'); }
+		this.ready = ok;
+	};
+
+	Particles.prototype.frame = function (now) {
+		if (this.dead) { return; }
+		var self = this;
+		this.raf = requestAnimationFrame(function (t) { self.frame(t); });
+		if (!this.layer.isConnected) { this.destroy(); return; }
+		if (!this.ready) {
+			if (now - this.lastTry > 120) { this.lastTry = now; this.rebuild(); }
+			if (now - this.t0 > 2500 && !this.ready) { this.destroy(); }
+			this.last = now;
+			return;
+		}
+		var dt = Math.min(1 / 30, Math.max(0, (now - (this.last || now)) / 1000));
+		this.last = now;
+		var el = now - this.t0;
+		if (el < 0 || document.hidden) { return; }
+		var rect = this.canvas.getBoundingClientRect();
+		if (rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth) { return; }
+
+		var n = this.n;
+		var D = this.duration;
+		var x = this.x, y = this.y, vx = this.vx, vy = this.vy, hx = this.hx, hy = this.hy;
+		var intro = el < D;
+		var i;
+		if (intro) {
+			for (i = 0; i < n; i++) {
+				var u = ptClamp((el - this.dl[i] * D * 0.45) / (D * 0.55), 0, 1);
+				var e = 1 - Math.pow(1 - u, 3);
+				x[i] = this.sx[i] + (hx[i] - this.sx[i]) * e;
+				y[i] = this.sy[i] + (hy[i] - this.sy[i]) * e;
+				vx[i] = 0;
+				vy[i] = 0;
+			}
+		} else {
+			// Molla smorzata verso la posizione di casa; il mouse spinge via i punti nel raggio scelto.
+			var w0 = 7 * this.speed;
+			var k = w0 * w0;
+			var c = 2 * w0;
+			var R = this.radius;
+			var sc = rect.width / this.cw || 1;
+			var mx = (ptMouse.x - rect.left) / sc;
+			var my = (ptMouse.y - rect.top) / sc;
+			var act = ptMouse.on && R > 0 && mx > -R && my > -R && mx < this.cw + R && my < this.ch + R;
+			var push = R * 0.86 * k;
+			for (i = 0; i < n; i++) {
+				var ax = (hx[i] - x[i]) * k - c * vx[i];
+				var ay = (hy[i] - y[i]) * k - c * vy[i];
+				if (act) {
+					var dx = x[i] - mx;
+					var dy = y[i] - my;
+					var d2 = dx * dx + dy * dy;
+					if (d2 < R * R) {
+						var d = Math.sqrt(d2) || 0.001;
+						var f = Math.pow(1 - d / R, 1.5) * push;
+						ax += dx / d * f;
+						ay += dy / d * f;
+					}
+				}
+				vx[i] += ax * dt;
+				vy[i] += ay * dt;
+				x[i] += vx[i] * dt;
+				y[i] += vy[i] * dt;
+			}
+		}
+
+		var ctx = this.ctx;
+		ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+		ctx.clearRect(0, 0, this.cw, this.ch);
+		ctx.globalAlpha = ptClamp(el / (D * 0.3), 0, 1);
+		var r = this.size / 2;
+		var tt = el * 0.0011 * this.speed;
+		var ph = this.ph;
+		for (var b = 0; b < this.buckets.length; b++) {
+			var bk = this.buckets[b];
+			ctx.fillStyle = bk.css;
+			ctx.beginPath();
+			for (var q = 0; q < bk.idx.length; q++) {
+				var m = bk.idx[q];
+				var px = x[m] + Math.sin(tt + ph[m]) * 1.1;
+				var py = y[m] + Math.cos(tt * 0.9 + ph[m]) * 1.1;
+				ctx.moveTo(px + r, py);
+				ctx.arc(px, py, r, 0, 6.2832);
+			}
+			ctx.fill();
+		}
+	};
+
+	Particles.prototype.destroy = function () {
+		this.dead = true;
+		cancelAnimationFrame(this.raf);
+		clearTimeout(this.roTimer);
+		if (this.ro) { this.ro.disconnect(); }
+		if (this.canvas.parentNode) { this.canvas.parentNode.removeChild(this.canvas); }
+		this.layer.classList.remove('ks-particles');
+	};
+
+	/* Ferma le animazioni del livello senza toccare le particelle (l'uscita le dissolve insieme al testo). */
+	function stopAnims(layer) {
 		(layer._ksAnims || []).forEach(function (a) { a.cancel(); });
 		layer._ksAnims = [];
 		var el = layer.querySelector('.ks-anim');
 		if (el) {
 			el.classList.remove('ks-looping');
 		}
+	}
+
+	function stopLayer(layer) {
+		if (layer._ksPart) {
+			layer._ksPart.destroy();
+			layer._ksPart = null;
+		}
+		stopAnims(layer);
 	}
 
 	function playIn(layer, cfg) {
@@ -249,7 +525,8 @@
 		var frames = effect && effect !== 'none' ? framesFor(effect, a.custom, scaleOf(layer)) : null;
 		var isText = inner && layer.classList.contains('ks-ltype-text');
 		var typewriter = effect === 'typewriter' && isText;
-		var split = typewriter ? 'chars' : a.split;
+		var particles = effect === 'particles' && isText && !!inner && !!window.requestAnimationFrame;
+		var split = typewriter ? 'chars' : (particles ? 'none' : a.split);
 		var useSplit = frames && split && split !== 'none' && isText;
 
 		animEl.style.transformOrigin = effect === 'custom' && a.custom && a.custom.origin
@@ -267,7 +544,12 @@
 
 		var anims = [];
 		var drawEls = effect === 'draw' ? layer.querySelectorAll('.ks-draw path, .ks-draw text') : [];
-		if (drawEls.length) {
+		if (particles) {
+			// Il livello compare al suo tempo; il testo vero resta invisibile e lo disegnano le particelle.
+			unsplit(inner);
+			anims.push(animEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: delay, fill: 'both' }));
+			layer._ksPart = new Particles(layer, a, delay);
+		} else if (drawEls.length) {
 			anims = drawAnims(drawEls, delay, duration, ease(a.easing), false);
 		} else if (!frames) {
 			unsplit(inner);
@@ -323,9 +605,9 @@
 				return layer._ksAnims[0];
 			}
 		}
-		var frames = o.effect && o.effect !== 'none' ? framesFor(o.effect === 'typewriter' || o.effect === 'draw' ? 'fade' : o.effect, o.custom, scaleOf(layer)) : null;
+		var frames = o.effect && o.effect !== 'none' ? framesFor(o.effect === 'typewriter' || o.effect === 'draw' || o.effect === 'particles' ? 'fade' : o.effect, o.custom, scaleOf(layer)) : null;
 		if (!frames) { return null; }
-		stopLayer(layer);
+		stopAnims(layer); // le particelle restano: escono dissolvendosi insieme al livello
 		var animEl = layer.querySelector('.ks-anim');
 		animEl.style.transformOrigin = ORIGINS[o.effect] || '';
 		var anim = animEl.animate(reverseFrames(frames), {

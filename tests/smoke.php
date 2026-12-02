@@ -160,6 +160,25 @@ $kaosslider_check( 250 === $yt_data['slides'][0]['bg']['videoZoom'] && true === 
 $yt_html = KaosSlider_Render::render( $id, $yt_data );
 $kaosslider_check( false !== strpos( $yt_html, 'data-ks-clean style="--ks-vz:2.5"' ) && false === strpos( $yt_html, 'playlist=' ), 'video YouTube: zoom e ripetizione senza playlist' );
 
+// Testo a particelle: valori entro i limiti e presenti nel markup del livello.
+$with_pt                                              = $saved;
+$with_pt['slides'][0]['layers'][0]['anim']['in']      = array_merge(
+	$saved['slides'][0]['layers'][0]['anim']['in'],
+	array(
+		'effect'    => 'particles',
+		'particles' => array(
+			'size'   => 99,
+			'speed'  => 0,
+			'count'  => 1000,
+			'radius' => -5,
+		),
+	)
+);
+$pt_data = KaosSlider_Sanitizer::slider( $with_pt );
+$pt      = $pt_data['slides'][0]['layers'][0]['anim']['in'];
+$kaosslider_check( 'particles' === $pt['effect'] && 12 === (int) $pt['particles']['size'] && 100 === (int) $pt['particles']['count'] && 0 === (int) $pt['particles']['radius'], 'particelle: valori riportati nei limiti' );
+$kaosslider_check( false !== strpos( KaosSlider_Render::render( $id, $pt_data ), '&quot;effect&quot;:&quot;particles&quot;' ), 'particelle: impostazioni nel markup del livello' );
+
 $copy = KaosSlider_Store::duplicate( $id );
 $kaosslider_check( is_int( $copy ) && wp_json_encode( KaosSlider_Store::get_data( $copy )['slides'][0]['layers'][0]['resp'] ) === wp_json_encode( $saved['slides'][0]['layers'][0]['resp'] ), 'duplica mantiene le posizioni' );
 

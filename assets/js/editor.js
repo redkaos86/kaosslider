@@ -55,7 +55,7 @@
 	EFFECTS_IN.push(
 		['bounceIn', __( 'Bounce', 'kaosslider' )], ['elasticUp', __( 'Elastic from below', 'kaosslider' )], ['lightSpeed', __( 'Light speed', 'kaosslider' )], ['rollIn', __( 'Roll', 'kaosslider' )],
 		['swingIn', __( '3D swing', 'kaosslider' )], ['zoomBlur', __( 'Blurred zoom', 'kaosslider' )], ['scaleX', __( 'Stretch horizontally', 'kaosslider' )], ['scaleY', __( 'Stretch vertically', 'kaosslider' )],
-		['rotateY', __( '3D rotation', 'kaosslider' )], ['typewriter', __( 'Typewriter', 'kaosslider' )], ['draw', __( 'Hand drawing', 'kaosslider' )], ['custom', __( 'Custom…', 'kaosslider' )]
+		['rotateY', __( '3D rotation', 'kaosslider' )], ['typewriter', __( 'Typewriter', 'kaosslider' )], ['particles', __( 'Particles', 'kaosslider' )], ['draw', __( 'Hand drawing', 'kaosslider' )], ['custom', __( 'Custom…', 'kaosslider' )]
 	);
 	EFFECTS_OUT.push(
 		['bounceIn', __( 'Bounce', 'kaosslider' )], ['elasticUp', __( 'Elastic downwards', 'kaosslider' )], ['lightSpeed', __( 'Light speed', 'kaosslider' )], ['rollIn', __( 'Roll', 'kaosslider' )],
@@ -69,7 +69,7 @@
 		[__( 'Masks and reveals', 'kaosslider' ), ['maskUp', 'maskLeft', 'revealUp', 'scaleX', 'scaleY']],
 		[__( '3D', 'kaosslider' ), ['flipUp', 'swingIn', 'rotateY']],
 		[__( 'Dynamic', 'kaosslider' ), ['bounceIn', 'elasticUp', 'lightSpeed']],
-		[_x( 'Text', 'layer type', 'kaosslider' ), ['typewriter']],
+		[_x( 'Text', 'layer type', 'kaosslider' ), ['typewriter', 'particles']],
 		[__( 'Drawing', 'kaosslider' ), ['draw']],
 		[__( 'Advanced', 'kaosslider' ), ['custom']]
 	];
@@ -1417,7 +1417,7 @@
 		const quick = { in: Object.assign({}, cfg.in, { delay: 0 }), out: cfg.out, loop: cfg.loop };
 		A.playIn(el, quick);
 		clearTimeout(S.testTimer);
-		S.testTimer = setTimeout(() => { if (!S.playing) { renderCanvas(); } }, cfg.in.duration + cfg.in.stagger * 40 + 1500);
+		S.testTimer = setTimeout(() => { if (!S.playing) { renderCanvas(); } }, cfg.in.effect === 'particles' ? 20000 : cfg.in.duration + cfg.in.stagger * 40 + 1500);
 	}
 
 	/* ================= Timeline ================= */
@@ -2498,6 +2498,8 @@
 			h('button', { type: 'button', class: 'kse-btn', onclick: playSlide }, __( 'Play slide', 'kaosslider' ))));
 
 		const typewriter = a.effect === 'typewriter';
+		const particles = a.effect === 'particles';
+		if (particles && !a.particles) { a.particles = { size: 2.5, speed: 1, count: 60, radius: 100 }; }
 		const inSec = section(__( 'Entrance', 'kaosslider' ),
 			field(__( 'Effect', 'kaosslider' ), effectSelect(a.effect, EFFECTS_IN, liveNow((v) => {
 				a.effect = v;
@@ -2508,12 +2510,24 @@
 				? field(__( 'Typing speed', 'kaosslider' ), numCtl(a.stagger, live((v) => { a.stagger = v; }), { min: 10, step: 10, unit: 'ms' }), { help: __( 'Milliseconds between one letter and the next. When typing ends a blinking cursor appears.', 'kaosslider' ) })
 				: field(__( 'Duration', 'kaosslider' ), numCtl(a.duration, live((v) => { a.duration = v; }), { min: 0, step: 50, unit: 'ms' })),
 			field(__( 'Delay', 'kaosslider' ), numCtl(a.delay, live((v) => { a.delay = v; }), { min: 0, step: 50, unit: 'ms' }), { help: __( 'From the start of the slide. You can also drag the bar in the timeline.', 'kaosslider' ) }),
-			typewriter ? null : field(__( 'Easing', 'kaosslider' ), selectCtl(a.easing, EASINGS, liveNow((v) => { a.easing = v; })))
+			typewriter || particles ? null : field(__( 'Easing', 'kaosslider' ), selectCtl(a.easing, EASINGS, liveNow((v) => { a.easing = v; })))
 		);
 		if (typewriter && l.type !== 'text') {
 			inSec.append(h('p', { class: 'kse-hint' }, __( 'The typewriter works on text layers: here the layer will fade in.', 'kaosslider' )));
 		}
-		if (l.type === 'text' && !typewriter) {
+		if (particles) {
+			const pp = a.particles;
+			inSec.append(
+				field(__( 'Particle size', 'kaosslider' ), rangeCtl(pp.size, live((v) => { pp.size = v; }), { min: 0.5, max: 12, step: 0.5 }), { help: __( 'Diameter of each dot, in pixels.', 'kaosslider' ) }),
+				field(__( 'Particle speed', 'kaosslider' ), rangeCtl(pp.speed, live((v) => { pp.speed = v; }), { min: 0.1, max: 4, step: 0.1 }), { help: __( 'How lively the dots are and how fast they snap back after the mouse scatters them. The duration above is the time they take to gather into the text.', 'kaosslider' ) }),
+				field(__( 'Quantity', 'kaosslider' ), rangeCtl(pp.count, live((v) => { pp.count = v; }), { min: 5, max: 100, step: 5 }), { help: __( 'How densely the letters are filled with dots (more dots = sharper text, but heavier on small phones).', 'kaosslider' ) }),
+				field(__( 'Scatter radius', 'kaosslider' ), rangeCtl(pp.radius, live((v) => { pp.radius = v; }), { min: 0, max: 400, step: 10 }), { help: __( 'How far from the mouse the dots are pushed away when you hover the text. 0 = they ignore the mouse.', 'kaosslider' ) }),
+				h('p', { class: 'kse-hint' }, l.type === 'text'
+					? __( 'Press "Test this layer" to see the particles and try the mouse. The real text stays in the page (readable by search engines and screen readers).', 'kaosslider' )
+					: __( 'The particles work on text layers: here the layer will fade in.', 'kaosslider' ))
+			);
+		}
+		if (l.type === 'text' && !typewriter && !particles) {
 			inSec.append(
 				field(__( 'Animate by', 'kaosslider' ), segCtl(a.split, [['none', __( 'Block', 'kaosslider' )], ['lines', __( 'Lines', 'kaosslider' )], ['words', __( 'Words', 'kaosslider' )], ['chars', __( 'Letters', 'kaosslider' )]], liveNow((v) => { a.split = v; }))),
 				a.split !== 'none' ? field(__( 'Interval', 'kaosslider' ), numCtl(a.stagger, live((v) => { a.stagger = v; }), { min: 0, step: 10, unit: 'ms' }), { help: __( 'Delay between one word/letter/line and the next.', 'kaosslider' ) }) : null
@@ -2576,7 +2590,7 @@
 	function effectSelect(value, list, onChange, l) {
 		const names = Object.fromEntries(list);
 		if (l && l.type !== 'draw') { delete names.draw; }
-		if (l && l.type !== 'text') { delete names.typewriter; }
+		if (l && l.type !== 'text') { delete names.typewriter; delete names.particles; }
 		const groups = EFFECT_GROUPS
 			.map(([g, keys]) => [g, keys.filter((k) => names[k]).map((k) => [k, names[k]])])
 			.filter(([, opts]) => opts.length);
