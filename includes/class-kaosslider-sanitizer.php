@@ -188,6 +188,9 @@ class KaosSlider_Sanitizer {
 			'opacity'     => self::num( $f, 'opacity', 0.8, 0.05, 1 ),
 			'wind'        => self::num( $f, 'wind', 0, -5, 5 ),
 			'drip'        => self::num( $f, 'drip', 25, 0, 100 ),
+			'reach'       => self::num( $f, 'reach', 22, 5, 60 ),
+			'force'       => self::num( $f, 'force', 1, 0, 3 ),
+			'runs'        => self::num( $f, 'runs', 40, 0, 100 ),
 			'interactive' => self::bool( $f, 'interactive', true ),
 			'front'       => self::bool( $f, 'front', false ),
 		);

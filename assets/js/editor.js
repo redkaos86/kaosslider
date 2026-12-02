@@ -922,8 +922,14 @@
 		if (t === 'fluid' || t === 'panorama') {
 			add(field('', toggleCtl(fx.auto, N((v) => { fx.auto = v; }), t === 'fluid' ? __( 'Automatic splashes', 'kaosslider' ) : __( 'Automatic rotation', 'kaosslider' ))));
 		}
-		if (t !== 'panorama' && t !== 'drops') {
-			add(field('', toggleCtl(fx.interactive, N((v) => { fx.interactive = v; }), __( 'Reacts to the mouse', 'kaosslider' ))));
+		if (t !== 'panorama') {
+			add(field('', toggleCtl(fx.interactive, N((v) => { fx.interactive = v; }), __( 'Reacts to the mouse', 'kaosslider' )),
+				t === 'drops' ? { help: __( 'The drops move aside and follow the mouse a little, then settle back.', 'kaosslider' ) } : undefined));
+			if (t === 'drops' && fx.interactive) {
+				add(field(__( 'Mouse radius', 'kaosslider' ), rangeCtl(fx.reach, L((v) => { fx.reach = v; }), { min: 5, max: 60, step: 1 }), { help: __( 'How far from the mouse the drops are affected (% of the slide height).', 'kaosslider' ) }),
+					field(__( 'Mouse force', 'kaosslider' ), rangeCtl(fx.force, L((v) => { fx.force = v; }), { min: 0, max: 3, step: 0.1 }), { help: __( 'How much the drops are pushed and dragged. 0 = they stay still.', 'kaosslider' ) }),
+					field(__( 'Drops that run when touched', 'kaosslider' ), rangeCtl(fx.runs, L((v) => { fx.runs = v; }), { min: 0, max: 100, step: 5 }), { help: __( 'How often a drop starts running down when the mouse passes over. Heavier drops run faster and farther, stop and go on the glass, swallow the small drops on their way and leave a wet trail. 0 = none.', 'kaosslider' ) }));
+			}
 		}
 		if (t === 'fluid' || t === 'rays' || t === 'morph' || t === 'drops') {
 			add(field('', toggleCtl(fx.front, N((v) => { fx.front = v; }), __( 'In front of the layers', 'kaosslider' ))));
@@ -2237,6 +2243,9 @@
 		const fx = sl.fx;
 		if (fx.intensity == null) { Object.assign(fx, { intensity: 1, x: 50, y: 0, text: 'KAOS|SLIDER|♥', image: '', interval: 4, auto: true, font: '' }); }
 		if (fx.drip == null) { fx.drip = 25; }
+		if (fx.reach == null) { fx.reach = 22; }
+		if (fx.force == null) { fx.force = 1; }
+		if (fx.runs == null) { fx.runs = 40; }
 		const FX_GROUPS = [
 			[__( 'Particles and weather', 'kaosslider' ), [['snow', __( 'Snow', 'kaosslider' )], ['rain', __( 'Rain', 'kaosslider' )], ['stars', __( 'Twinkling stars', 'kaosslider' )], ['bubbles', __( 'Bubbles', 'kaosslider' )], ['confetti', __( 'Confetti', 'kaosslider' )], ['network', __( 'Particle network', 'kaosslider' )], ['fireflies', __( 'Fireflies', 'kaosslider' )]]],
 			['WebGL', [['fluid', __( 'Fluid / ink', 'kaosslider' )], ['rays', __( 'Light rays', 'kaosslider' )], ['morph', __( 'Particles that become words', 'kaosslider' )], ['liquid', __( 'Liquid background distortion', 'kaosslider' )], ['drops', __( 'Water drops', 'kaosslider' )], ['panorama', __( '360° panorama', 'kaosslider' )]]]

@@ -60,6 +60,11 @@
 		else { gl.uniform1f(l, a); }
 		return this;
 	};
+	Program.prototype.vec4s = function (name, arr) {
+		var l = this.loc(name);
+		if (l !== null) { this.gl.uniform4fv(l, arr); }
+		return this;
+	};
 	Program.prototype.tex = function (name, unit) {
 		var l = this.loc(name);
 		if (l !== null) { this.gl.uniform1i(l, unit); }
@@ -862,21 +867,79 @@
 		'uniform sampler2D uTex; uniform float uHasTex; uniform vec2 uRes; uniform vec2 uImg;',
 		'uniform float uTime; uniform float uSize; uniform float uCount; uniform float uSpeed; uniform float uStrength; uniform float uOpacity; uniform float uDrip;',
 		'uniform vec3 uTint; uniform float uTintAmt;',
+		'uniform vec2 uMouse; uniform vec2 uVel; uniform float uHover; uniform float uReach; uniform float uForce;',
+		// Gocce in corsa: A = (x di partenza, y di partenza, raggio iniziale, vita 0..1), B = (-, y attuale, raggio attuale, seme).
+		'uniform vec4 uRA[16]; uniform vec4 uRB[16]; uniform float uRunOn;',
 		'struct Drop { float m; vec2 q; float r; vec2 c; float t; };',
 		'float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
 		'vec2 cover(vec2 uv){ float rs = uRes.x / uRes.y; float ri = uImg.x / uImg.y;',
 		'  vec2 sc = rs > ri ? vec2(1.0, ri / rs) : vec2(rs / ri, 1.0); return (uv - 0.5) * sc + 0.5; }',
-		// Gocce ferme: una per cella al massimo, con la forma appena irregolare.
-		'Drop still(vec2 p, float sc, float dens, float r0, float r1, float seed){',
-		'  vec2 g = p * sc; vec2 id = floor(g); vec2 f = fract(g) - 0.5;',
-		'  float present = step(h21(id + seed), dens);',
-		'  float rr = mix(r0, r1, h21(id + seed + 11.3));',
-		'  vec2 j = (vec2(h21(id + seed + 3.1), h21(id + seed + 7.7)) - 0.5) * 2.0 * max(0.0, 0.5 - rr * 1.3);',
-		'  vec2 q = f - j;',
-		'  float a = atan(q.y, q.x);',
-		'  float wob = 1.0 + 0.10 * sin(a * 2.0 + h21(id + seed + 5.5) * 6.2832) + 0.06 * sin(a * 3.0 + h21(id + seed + 9.1) * 6.2832);',
-		'  float d = length(q * vec2(1.0, 0.92)) / (rr * wob);',
-		'  Drop o; o.m = smoothstep(1.0, 0.9, d) * present; o.q = q; o.r = rr * wob; o.c = (id + 0.5 + j) / sc; o.t = 0.0; return o; }',
+		// Piccola ondulazione del percorso (la goccia non scende mai in linea retta): nulla alla partenza.
+		'float rwob(float y, float sd, float r){ return 0.1 * r * sin(y * 31.0 + sd) + 0.06 * r * sin(y * 13.0 + sd * 1.7); }',
+		// Gocce fisse nascoste: quelle sotto il punto di partenza (si sono unite alla goccia) e quelle sul percorso (la goccia le ha inghiottite).
+		'float hideAt(vec2 c){',
+		'  if (uRunOn < 0.5) { return 0.0; }',
+		'  float h = 0.0;',
+		'  for (int i = 0; i < 16; i++) {',
+		'    vec4 a = uRA[i]; if (a.w <= 0.0) { continue; }',
+		'    vec4 b = uRB[i];',
+		'    float hide = smoothstep(a.z * 2.2, a.z * 1.5, length(c - a.xy));',
+		'    float xt = a.x + rwob(c.y, b.w, a.z) - rwob(a.y, b.w, a.z);',
+		'    float inY = step(b.y - b.z, c.y) * step(c.y, a.y);',
+		'    hide = max(hide, inY * smoothstep(b.z * 1.6, b.z * 1.0, abs(c.x - xt)));',
+		'    h = max(h, hide * clamp(a.w * 3.0, 0.0, 1.0));',
+		'  }',
+		'  return h; }',
+		// La goccia in corsa e la sua scia bagnata.
+		'Drop runnerDrop(vec2 p){',
+		'  Drop o; o.m = 0.0; o.q = vec2(0.0); o.r = 1.0; o.c = p; o.t = 0.0;',
+		'  if (uRunOn < 0.5) { return o; }',
+		'  for (int i = 0; i < 16; i++) {',
+		'    vec4 a = uRA[i]; if (a.w <= 0.0) { continue; }',
+		'    vec4 b = uRB[i];',
+		'    float xr = a.x + rwob(b.y, b.w, a.z) - rwob(a.y, b.w, a.z);',
+		'    vec2 q = p - vec2(xr, b.y);',
+		'    float d = length(q * vec2(1.0, 0.88)) / b.z;',
+		'    float m = smoothstep(1.0, 0.9, d) * clamp(a.w * 3.0, 0.0, 1.0);',
+		'    if (m > o.m) { o.m = m; o.q = q; o.r = b.z; o.c = vec2(xr, b.y); o.t = 0.0; }',
+		'    float tl = (p.y - b.y) / max(0.0001, a.y - b.y);',
+		'    float xt = a.x + rwob(p.y, b.w, a.z) - rwob(a.y, b.w, a.z);',
+		'    float w = b.z * 0.3;',
+		'    float tr = step(0.0, tl) * step(tl, 1.0) * smoothstep(w * 1.4, w * 0.4, abs(p.x - xt)) * a.w * 0.65 * smoothstep(0.0, 0.08, tl);',
+		'    if (tr > o.m) { o.m = tr; o.q = vec2(p.x - xt, 0.0); o.r = w * 1.4; o.c = vec2(xt, p.y); o.t = 1.0; }',
+		'  }',
+		'  return o; }',
+		// Spostamento di una goccia col centro in c: spinta via dal cursore e trascinata nel verso del movimento.
+		// Lo spostamento è al massimo quasi una cella, così la goccia si trova sempre nelle celle vicine; è una traslazione
+		// rigida (la goccia non si deforma) e le gocce piccole, con celle piccole, si muovono poco: restano attaccate al vetro.
+		'vec2 offAt(vec2 c, float asp, float sc){',
+		'  vec2 dm = c - uMouse * vec2(asp, 1.0); float dd = length(dm) + 0.0001;',
+		'  float s = clamp(dd / uReach, 0.0, 1.0);',
+		'  vec2 o = (uVel * vec2(asp, 1.0) * 2.4 * smoothstep(1.0, 0.0, s) + dm / dd * (s * (1.0 - s) * 4.0) * 0.08) * uForce * uHover;',
+		'  float cap = 0.85 / sc; float ol = length(o); if (ol > cap) { o *= cap / ol; }',
+		'  return o; }',
+		// Gocce ferme: una per cella al massimo, con la forma appena irregolare. Vicino al mouse si guardano anche le celle accanto.
+		'Drop still(vec2 p, float asp, float sc, float dens, float r0, float r1, float seed){',
+		'  vec2 id0 = floor(p * sc);',
+		'  bool near = uHover > 0.001 && uForce > 0.0 && length(p - uMouse * vec2(asp, 1.0)) < uReach + 0.3;',
+		'  Drop o; o.m = 0.0; o.q = vec2(0.0); o.r = 1.0; o.c = p; o.t = 0.0;',
+		'  for (int iy = -1; iy <= 1; iy++) { for (int ix = -1; ix <= 1; ix++) {',
+		'    if (!near && (ix != 0 || iy != 0)) { continue; }',
+		'    vec2 id = id0 + vec2(float(ix), float(iy));',
+		'    if (step(h21(id + seed), dens) < 0.5) { continue; }',
+		'    float rr = mix(r0, r1, h21(id + seed + 11.3));',
+		'    vec2 j = (vec2(h21(id + seed + 3.1), h21(id + seed + 7.7)) - 0.5) * 2.0 * max(0.0, 0.5 - rr * 1.3);',
+		'    vec2 cen = (id + 0.5 + j) / sc;',
+		'    if (near) { cen += offAt(cen, asp, sc); }',
+		'    float hid = hideAt(cen); if (hid > 0.995) { continue; }',
+		'    vec2 q = (p - cen) * sc;',
+		'    float a = atan(q.y, q.x + 0.00001);',
+		'    float wob = 1.0 + 0.10 * sin(a * 2.0 + h21(id + seed + 5.5) * 6.2832) + 0.06 * sin(a * 3.0 + h21(id + seed + 9.1) * 6.2832);',
+		'    float d = length(q * vec2(1.0, 0.92)) / (rr * wob);',
+		'    float m = smoothstep(1.0, 0.9, d) * (1.0 - hid);',
+		'    if (m > o.m) { o.m = m; o.q = q; o.r = rr * wob; o.c = cen; }',
+		'  } }',
+		'  return o; }',
 		// Gocce che scivolano: celle alte, la goccia scende a strappi e lascia una scia sottile.
 		'Drop slide(vec2 p, float sc, float dens, float seed){',
 		'  vec2 cell = vec2(1.0, 2.6) / sc;',
@@ -904,11 +967,12 @@
 		'void main(){',
 		'  float asp = uRes.x / uRes.y; vec2 p = vUv * vec2(asp, 1.0);',
 		'  float k = 3.0 / uSize; float cd = clamp(uCount / 120.0, 0.08, 2.0);',
-		'  Drop D = slide(p, 3.0 * k, uDrip * 0.6 * min(cd, 1.3), 17.0);',
-		'  Drop T = still(p, 5.5 * k, min(0.5 * cd, 0.95), 0.2, 0.34, 1.0); if (T.m > D.m) { D = T; }',
-		'  T = still(p, 10.0 * k, min(0.55 * cd, 0.95), 0.13, 0.26, 2.0); if (T.m > D.m) { D = T; }',
-		'  T = still(p, 19.0 * k, min(0.55 * cd, 0.95), 0.1, 0.22, 3.0); if (T.m > D.m) { D = T; }',
-		'  T = still(p, 38.0 * k, min(0.5 * cd, 0.95), 0.1, 0.24, 4.0); if (T.m > D.m) { D = T; }',
+		'  Drop D = runnerDrop(p);',
+		'  Drop T = slide(p, 3.0 * k, uDrip * 0.6 * min(cd, 1.3), 17.0); if (T.m > D.m) { D = T; }',
+		'  T = still(p, asp, 5.5 * k, min(0.5 * cd, 0.95), 0.2, 0.34, 1.0); if (T.m > D.m) { D = T; }',
+		'  T = still(p, asp, 10.0 * k, min(0.55 * cd, 0.95), 0.13, 0.26, 2.0); if (T.m > D.m) { D = T; }',
+		'  T = still(p, asp, 19.0 * k, min(0.55 * cd, 0.95), 0.1, 0.22, 3.0); if (T.m > D.m) { D = T; }',
+		'  T = still(p, asp, 38.0 * k, min(0.5 * cd, 0.95), 0.1, 0.24, 4.0); if (T.m > D.m) { D = T; }',
 		'  if (D.m < 0.004) { gl_FragColor = vec4(0.0); return; }',
 		'  vec2 n = D.q / max(D.r, 0.0001); float r2 = min(dot(n, n), 1.0);',
 		'  float z = sqrt(1.0 - r2); float rim = pow(1.0 - z, 3.0);',
@@ -947,6 +1011,13 @@
 		this.texture = null;
 		this.video = null;
 		this.vtex = null;
+		this.vel = { x: 0, y: 0 };
+		this.hover = 0;
+		this.runs = [];
+		this.path = 0;
+		this.nextRun = 0.06;
+		this.ra = new Float32Array(64);
+		this.rb = new Float32Array(64);
 		// Colore dell'acqua: il bianco (o nessun colore) lascia le gocce naturali, ogni altro colore le tinge.
 		this.tint = (palette(p, canvas) || [[1, 1, 1]])[0];
 		this.tintAmt = this.tint[0] > 0.97 && this.tint[1] > 0.97 && this.tint[2] > 0.97 ? 0 : 1;
@@ -966,10 +1037,72 @@
 	}
 	inherit(Drops);
 
-	Drops.prototype.frame = function (t) {
+	/* Gocce messe in corsa dal mouse. Fisica: la goccia parte da ferma e accelera verso la velocità limite, che cresce con
+	 * la sua massa (raggio al quadrato); ogni tanto si ferma un attimo sui difetti del vetro (attrito); lungo la strada perde
+	 * acqua, si assottiglia e, quando è troppo piccola, si ferma. Le più grosse arrivano più lontano. La scia bagnata e le
+	 * gocce piccole inghiottite le disegna lo shader; poi la scia si asciuga. */
+	Drops.prototype.spawn = function (x, y) {
+		var scale = Math.max(0.5, +this.p.size || 3) / 3;
+		var r0 = (0.013 + Math.random() * 0.02) * scale;
+		var heavy = (r0 / scale - 0.013) / 0.02; // 0 = piccola, 1 = grossa
+		if (this.runs.length >= 16) { this.runs.shift(); }
+		this.runs.push({ x0: x, y0: y, y: y, r0: r0, r: r0, v: 0, s: 0, maxS: 0.22 + 1.5 * heavy, seed: Math.random() * 6.28, pin: 0, nextPin: 0.3 + Math.random() * 0.8, state: 0, t: 0 });
+	};
+
+	Drops.prototype.runStep = function (dt, moved, asp) {
+		var p = this.p;
+		var runs = this.runs;
+		var chance = p.interactive !== false && !reducedMotion ? (p.runs != null ? +p.runs : 40) / 100 : 0;
+		if (chance > 0 && moved > 0) {
+			this.path += moved;
+			while (this.path >= this.nextRun) {
+				this.nextRun += 0.07 + Math.random() * 0.07;
+				if (Math.random() < chance * 0.45) { this.spawn(this.mouse.x * asp, this.mouse.y); }
+			}
+		}
+		var speed = Math.max(0.1, +p.speed || 1);
+		var i;
+		for (i = runs.length - 1; i >= 0; i--) {
+			var d = runs[i];
+			if (d.state === 0) {
+				var vt = Math.min(0.6, 0.13 * Math.pow(d.r / 0.025, 2) * speed); // velocità limite ∝ massa
+				var target = vt;
+				if (d.pin > 0) { d.pin -= dt; target = 0; } else { d.nextPin -= dt; if (d.nextPin < 0) { d.pin = 0.1 + Math.random() * 0.35; d.nextPin = 0.5 + Math.random() * 1.1; } }
+				d.v += (target - d.v) * Math.min(1, dt * (target > d.v ? 3.5 : 8));
+				var dy = d.v * dt;
+				d.y -= dy;
+				d.s += dy;
+				d.r = d.r0 * (1 - 0.3 * Math.min(1, d.s / d.maxS));
+				if (d.s > d.maxS) { d.state = 1; d.t = 0; d.v = 0; }
+				if (d.y < -0.12) { d.state = 1; d.t = 9; }
+			} else {
+				d.t += dt;
+				if (d.t > 14) { runs.splice(i, 1); }
+			}
+		}
+		this.ra.fill(0);
+		this.rb.fill(0);
+		for (i = 0; i < runs.length; i++) {
+			var q = runs[i];
+			var life = q.state === 0 ? 1 : 1 - Math.min(1, Math.max(0, (q.t - 9) / 5));
+			this.ra[i * 4] = q.x0; this.ra[i * 4 + 1] = q.y0; this.ra[i * 4 + 2] = q.r0; this.ra[i * 4 + 3] = life;
+			this.rb[i * 4 + 1] = q.y; this.rb[i * 4 + 2] = q.r; this.rb[i * 4 + 3] = q.seed;
+		}
+	};
+
+	Drops.prototype.frame = function (t, dt) {
 		var gl = this.gl;
 		this.resize();
 		var p = this.p;
+		var m = this.mouse;
+		var asp = this.c.width / Math.max(1, this.c.height);
+		var moved = m.inside ? Math.hypot((m.x - m.px) * asp, m.y - m.py) : 0;
+		this.vel.x = this.vel.x * 0.9 + (m.x - m.px) * 0.5;
+		this.vel.y = this.vel.y * 0.9 + (m.y - m.py) * 0.5;
+		m.px = m.x;
+		m.py = m.y;
+		this.hover += ((m.inside && p.interactive !== false ? 1 : 0) - this.hover) * Math.min(1, (dt || 0.016) * 5);
+		this.runStep(Math.min(0.05, dt || 0.016), moved, asp);
 		var hasTex = 0;
 		var iw = 1;
 		var ih = 1;
@@ -1016,6 +1149,14 @@
 			.set('uOpacity', p.opacity != null ? +p.opacity : 0.6)
 			.set('uTint', this.tint[0], this.tint[1], this.tint[2])
 			.set('uTintAmt', this.tintAmt)
+			.set('uMouse', m.x, m.y)
+			.set('uVel', this.vel.x, this.vel.y)
+			.set('uHover', this.hover)
+			.set('uReach', Math.max(0.03, (p.reach != null ? +p.reach : 22) / 100))
+			.set('uForce', p.force != null ? +p.force : 1)
+			.set('uRunOn', this.runs.length ? 1 : 0)
+			.vec4s('uRA', this.ra)
+			.vec4s('uRB', this.rb)
 			.set('uDrip', (p.drip != null ? +p.drip : 25) / 100);
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 	};

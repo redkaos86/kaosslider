@@ -163,11 +163,14 @@ $kaosslider_check( false !== strpos( $yt_html, 'data-ks-clean style="--ks-vz:2.5
 // Gocce d'acqua (WebGL): tipo accettato, percentuale di gocce che scivolano entro i limiti, script WebGL caricato.
 $with_drops                  = $saved;
 $with_drops['slides'][0]['fx'] = array(
-	'type' => 'drops',
-	'drip' => 500,
+	'type'  => 'drops',
+	'drip'  => 500,
+	'reach' => 999,
+	'force' => -4,
+	'runs'  => 400,
 );
 $drops_data = KaosSlider_Sanitizer::slider( $with_drops );
-$kaosslider_check( 'drops' === $drops_data['slides'][0]['fx']['type'] && 100 === (int) $drops_data['slides'][0]['fx']['drip'], 'gocce d\'acqua: tipo valido e valori nei limiti' );
+$kaosslider_check( 'drops' === $drops_data['slides'][0]['fx']['type'] && 100 === (int) $drops_data['slides'][0]['fx']['drip'] && 60 === (int) $drops_data['slides'][0]['fx']['reach'] && 0 === (int) $drops_data['slides'][0]['fx']['force'] && 100 === (int) $drops_data['slides'][0]['fx']['runs'], 'gocce d\'acqua: tipo valido e valori nei limiti' );
 wp_dequeue_script( 'kaosslider-gl' );
 KaosSlider_Render::render( $id, $drops_data );
 $kaosslider_check( wp_script_is( 'kaosslider-gl', 'enqueued' ), 'gocce d\'acqua: script WebGL caricato' );
