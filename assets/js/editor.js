@@ -893,7 +893,8 @@
 			add(field(t === 'panorama' ? __( '360° image', 'kaosslider' ) : __( 'Image (optional)', 'kaosslider' ), mediaCtl(fx.image, 'image', N((v) => { fx.image = v; })), { wide: true }));
 		}
 		if (t === 'drops') {
-			add(field(__( 'Quantity', 'kaosslider' ), rangeCtl(fx.count, L((v) => { fx.count = v; }), { min: 10, max: 400, step: 10 }), { help: __( 'How many drops cover the glass.', 'kaosslider' ) }),
+			add(field(__( 'Quantity', 'kaosslider' ), rangeCtl(fx.count, L((v) => { fx.count = v; }), { min: 5, max: 400, step: 5 }), { help: __( 'How many drops cover the glass: for a light touch use a low value.', 'kaosslider' ) }),
+				field(__( 'Water tint', 'kaosslider' ), colorCtl(fx.color === 'multi' ? '#ffffff' : fx.color, L((v) => { fx.color = v || '#ffffff'; }), true, { alpha: false }), { help: __( 'White = clear water. Any other colour tints the drops.', 'kaosslider' ) }),
 				field(__( 'Sliding drops', 'kaosslider' ), rangeCtl(fx.drip, L((v) => { fx.drip = v; }), { min: 0, max: 100, step: 5 }), { help: __( '% of drops that slide down leaving a trail. 0 = all still.', 'kaosslider' ) }));
 		}
 		if (t !== 'panorama' && t !== 'liquid' && t !== 'drops') {
@@ -2244,10 +2245,11 @@
 		const fxSec = section(__( 'Animated effect', 'kaosslider' ),
 			field(__( 'Type', 'kaosslider' ), groupSelectCtl(fx.type, FX_GROUPS, liveNow((v) => {
 				fx.type = v;
-				const presets = { snow: [140, 3, 1], rain: [220, 3, 1], stars: [160, 2.5, 1], bubbles: [50, 4, 1], confetti: [150, 4, 1], network: [80, 3, 1], fireflies: [45, 3, 1], fluid: [120, 3, 1], rays: [120, 3, 0.6], morph: [150, 3, 1], panorama: [120, 3, 1], liquid: [120, 3, 1], drops: [120, 3, 1] };
+				const presets = { snow: [140, 3, 1], rain: [220, 3, 1], stars: [160, 2.5, 1], bubbles: [50, 4, 1], confetti: [150, 4, 1], network: [80, 3, 1], fireflies: [45, 3, 1], fluid: [120, 3, 1], rays: [120, 3, 0.6], morph: [150, 3, 1], panorama: [120, 3, 1], liquid: [120, 3, 1], drops: [50, 3, 1] };
 				if (v === 'rays' && fx.color === '#ffffff') { fx.color = '#fff3d6'; }
 				if (v === 'fluid' && fx.color === '#ffffff') { fx.color = 'multi'; }
 				if (presets[v] && !fx._touched) { [fx.count, fx.size, fx.speed] = presets[v]; }
+				if (v === 'drops' && !fx._touched) { Object.assign(fx, { opacity: 0.55, intensity: 0.7, drip: 20, color: '#ffffff' }); } // di partenza discrete: poche gocce, leggere
 				if (v === 'confetti' && fx.color === '#ffffff') { fx.color = 'multi'; }
 			})))
 		);

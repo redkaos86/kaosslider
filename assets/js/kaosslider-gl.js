@@ -861,6 +861,7 @@
 		'varying vec2 vUv;',
 		'uniform sampler2D uTex; uniform float uHasTex; uniform vec2 uRes; uniform vec2 uImg;',
 		'uniform float uTime; uniform float uSize; uniform float uCount; uniform float uSpeed; uniform float uStrength; uniform float uOpacity; uniform float uDrip;',
+		'uniform vec3 uTint; uniform float uTintAmt;',
 		'struct Drop { float m; vec2 q; float r; vec2 c; float t; };',
 		'float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }',
 		'vec2 cover(vec2 uv){ float rs = uRes.x / uRes.y; float ri = uImg.x / uImg.y;',
@@ -920,15 +921,18 @@
 		'  vec3 col; float a;',
 		'  if (uHasTex > 0.5) {',
 		'    col = texture2D(uTex, cover(sUv)).rgb;',
-		'    col *= 1.04 - 0.55 * rim;',
-		'    col += caus * 0.32 + spec * 0.9;',
+		'    col = mix(col, uTint * (0.35 + 1.1 * dot(col, vec3(0.299, 0.587, 0.114))), uTintAmt * 0.55);',
+		'    col *= 1.03 - 0.4 * rim;',
+		'    col += caus * 0.26 + spec * 0.8;',
 		'    a = D.m;',
 		'  } else {',
 		'    col = vec3(1.0);',
 		'    a = D.m * clamp(0.06 + rim * 0.42 + caus * 0.34 + spec + D.t * 0.22, 0.0, 1.0);',
-		'    col = mix(vec3(0.05, 0.07, 0.1), vec3(1.0), clamp(caus * 0.6 + spec + 0.25, 0.0, 1.0));',
+		'    vec3 lightC = mix(vec3(1.0), uTint, uTintAmt * 0.8);',
+		'    vec3 darkC = mix(vec3(0.05, 0.07, 0.1), uTint * 0.25, uTintAmt);',
+		'    col = mix(darkC, lightC, clamp(caus * 0.6 + spec + 0.25, 0.0, 1.0));',
 		'  }',
-		'  a *= clamp(uOpacity * 1.15, 0.0, 1.0);',
+		'  a *= clamp(uOpacity, 0.0, 1.0);',
 		'  gl_FragColor = vec4(clamp(col, 0.0, 1.0) * a, a);',
 		'}'
 	].join('\n');
@@ -943,6 +947,9 @@
 		this.texture = null;
 		this.video = null;
 		this.vtex = null;
+		// Colore dell'acqua: il bianco (o nessun colore) lascia le gocce naturali, ogni altro colore le tinge.
+		this.tint = (palette(p, canvas) || [[1, 1, 1]])[0];
+		this.tintAmt = this.tint[0] > 0.97 && this.tint[1] > 0.97 && this.tint[2] > 0.97 ? 0 : 1;
 		var self = this;
 		var url = p.image || bgImageOf(slide);
 		if (url) {
@@ -1006,7 +1013,9 @@
 			.set('uCount', +p.count || 120)
 			.set('uSpeed', +p.speed || 1)
 			.set('uStrength', p.intensity != null ? +p.intensity : 1)
-			.set('uOpacity', +p.opacity || 0.8)
+			.set('uOpacity', p.opacity != null ? +p.opacity : 0.6)
+			.set('uTint', this.tint[0], this.tint[1], this.tint[2])
+			.set('uTintAmt', this.tintAmt)
 			.set('uDrip', (p.drip != null ? +p.drip : 25) / 100);
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 	};
