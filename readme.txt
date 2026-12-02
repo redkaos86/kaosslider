@@ -4,7 +4,7 @@ Tags: slider, carousel, hero, animation, video background
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,6 +15,7 @@ WordPress plugin for creating stunning sliders, carousels, and hero sections. Fu
 Build fullscreen sliders, carousels and animated hero sections with a visual, layer-based editor.
 
 * Text, button, image, shape, hand-drawn and filmstrip layers, with entrance, exit and loop animations.
+* Particle text: headlines made of thousands of dots that gather into the letters and scatter away from the mouse.
 * Backgrounds with colors, gradients, images (with Ken Burns effect) or video (file, YouTube, Vimeo).
 * Slide transitions, parallax, animated canvas and WebGL effects, scroll-driven video.
 * Customisable scroll-down button that takes visitors to the content below the slider.
@@ -48,6 +49,9 @@ The plugin connects to external services only for the features that need them:
 7. WebGL light rays behind the slide content.
 
 == Changelog ==
+
+= 1.1.7 =
+* New: "Particles" entrance effect for text layers. The text is drawn by thousands of dots that fly in and gather into the letters, then move away from the mouse and come back. Set the particle size, speed, quantity and the scatter radius. The real text stays in the page for search engines and screen readers. Letters keep their colours, gradients, italics and line breaks, and the outlines stay sharp even with few dots.
 
 = 1.1.6 =
 * New: video zoom for video backgrounds (file, YouTube, Vimeo). Enlarge the video to hide the black bars that some videos already have at the top and bottom, also on phones.
