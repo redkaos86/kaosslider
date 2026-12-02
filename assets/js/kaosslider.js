@@ -296,11 +296,13 @@
 		var ch = h + pad * 2;
 		var rect = inner.getBoundingClientRect();
 		var sc = rect.width / w || 1;
+		var q = cw * ch * 4 <= 2200000 ? 2 : 1; // il testo si campiona a doppia risoluzione: i contorni restano nitidi
 		var off = document.createElement('canvas');
-		off.width = cw;
-		off.height = ch;
+		off.width = cw * q;
+		off.height = ch * q;
 		var ctx = off.getContext('2d', { willReadFrequently: true });
 		if (!ctx) { return false; }
+		ctx.scale(q, q);
 		var cs = getComputedStyle(inner);
 		var grad = null;
 		if (inner.classList.contains('ks-gradtext')) {
@@ -337,22 +339,38 @@
 				ctx.fillText(chr, (rr[0].left - rect.left) / sc + pad, (rr[0].top - rect.top) / sc + pad + asc);
 			}
 		}
-		var data = ctx.getImageData(0, 0, cw, ch).data;
-		var g = 2;
-		while ((cw * ch) / (g * g) > 300000) { g++; }
-		var pts = [];
-		for (var y = 0; y < ch; y += g) {
-			for (var x = 0; x < cw; x += g) {
-				if (data[(y * cw + x) * 4 + 3] > 110) { pts.push((y * cw + x) * 4); }
+		var W = cw * q;
+		var H = ch * q;
+		var data = ctx.getImageData(0, 0, W, H).data;
+		var g = Math.max(1, Math.round(this.size * 0.55 * q)); // passo della griglia legato alla dimensione dei puntini
+		while ((W * H) / (g * g) > 300000) { g++; }
+		var edge = [];
+		var fill = [];
+		for (var y = 0; y < H; y += g) {
+			for (var x = 0; x < W; x += g) {
+				var o0 = (y * W + x) * 4;
+				if (data[o0 + 3] <= 110) { continue; }
+				// Contorno = punto con un vuoto accanto: i contorni hanno sempre i loro puntini, così le lettere restano leggibili.
+				var onEdge = x < g || y < g || x + g >= W || y + g >= H || data[o0 - g * 4 + 3] <= 110 || data[o0 + g * 4 + 3] <= 110 || data[o0 - g * W * 4 + 3] <= 110 || data[o0 + g * W * 4 + 3] <= 110;
+				(onEdge ? edge : fill).push(o0);
 			}
 		}
-		if (!pts.length) { return false; }
+		var total = edge.length + fill.length;
+		if (!total) { return false; }
 		var cap = window.innerWidth < 700 ? 2500 : 6000;
-		var n = Math.max(Math.min(pts.length, 40), Math.min(cap, Math.round(pts.length * this.count / 100)));
-		for (var s = 0; s < n; s++) { // scelta casuale senza ripetizioni
-			var j = s + Math.floor(Math.random() * (pts.length - s));
-			var tmp = pts[s]; pts[s] = pts[j]; pts[j] = tmp;
-		}
+		var n = Math.max(Math.min(total, 40), Math.min(cap, Math.round(total * this.count / 100)));
+		var nEdge = Math.min(edge.length, Math.round(n * 0.6));
+		var nFill = Math.min(fill.length, n - nEdge);
+		nEdge = Math.min(edge.length, n - nFill);
+		n = nEdge + nFill;
+		var pick = function (arr, m) { // m elementi a caso, senza ripetizioni
+			for (var s = 0; s < m; s++) {
+				var j = s + Math.floor(Math.random() * (arr.length - s));
+				var tmp = arr[s]; arr[s] = arr[j]; arr[j] = tmp;
+			}
+			return arr.slice(0, m);
+		};
+		var pts = pick(edge, nEdge).concat(pick(fill, nFill));
 		this.n = n;
 		this.pad = pad;
 		this.cw = cw;
@@ -365,10 +383,10 @@
 		var buckets = {};
 		for (var k = 0; k < n; k++) {
 			var o = pts[k];
-			var px = (o / 4) % cw;
-			var py = Math.floor(o / 4 / cw);
-			this.hx[k] = px + (Math.random() - 0.5) * g;
-			this.hy[k] = py + (Math.random() - 0.5) * g;
+			var px = ((o / 4) % W) / q;
+			var py = Math.floor(o / 4 / W) / q;
+			this.hx[k] = px + (Math.random() - 0.5) * g / q * 0.7;
+			this.hy[k] = py + (Math.random() - 0.5) * g / q * 0.7;
 			this.x[k] = this.hx[k];
 			this.y[k] = this.hy[k];
 			this.sx[k] = Math.random() * cw;
@@ -469,6 +487,7 @@
 		ctx.globalAlpha = ptClamp(el / (D * 0.3), 0, 1);
 		var r = this.size / 2;
 		var tt = el * 0.0011 * this.speed;
+		var amp = Math.min(1.1, this.size * 0.4); // movimento a riposo proporzionato ai puntini: sul testo piccolo non sfoca le lettere
 		var ph = this.ph;
 		for (var b = 0; b < this.buckets.length; b++) {
 			var bk = this.buckets[b];
@@ -476,8 +495,8 @@
 			ctx.beginPath();
 			for (var q = 0; q < bk.idx.length; q++) {
 				var m = bk.idx[q];
-				var px = x[m] + Math.sin(tt + ph[m]) * 1.1;
-				var py = y[m] + Math.cos(tt * 0.9 + ph[m]) * 1.1;
+				var px = x[m] + Math.sin(tt + ph[m]) * amp;
+				var py = y[m] + Math.cos(tt * 0.9 + ph[m]) * amp;
 				ctx.moveTo(px + r, py);
 				ctx.arc(px, py, r, 0, 6.2832);
 			}
