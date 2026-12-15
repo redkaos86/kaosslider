@@ -11,6 +11,8 @@ parameters:
 	bootstrapFiles:
 		- tests/phpstan-bootstrap.php
 	treatPhpDocTypesAsCertain: false
+	# Le versioni nuove di PHPStan possono non segnalare più un avviso che qui è in elenco da ignorare: non è un errore.
+	reportUnmatchedIgnoredErrors: false
 	ignoreErrors:
 		-
 			identifier: class.notFound
